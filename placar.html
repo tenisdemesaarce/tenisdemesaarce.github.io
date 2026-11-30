@@ -222,6 +222,8 @@
   <div class="ctl-linha">
     <button class="btn verde" id="proximo" type="button">Próximo jogo →</button>
     <button class="btn ghost" id="zerar" type="button">Zerar placar</button>
+    <button class="btn ghost" id="wo0" type="button"></button>
+    <button class="btn ghost" id="wo1" type="button"></button>
     <button class="btn ghost" id="copiar" type="button">Copiar resultados</button>
     <button class="btn ghost" id="apagar-tudo" type="button">🗑 Apagar todos os resultados</button>
     <button class="btn ghost" id="cheia" type="button">⛶ Tela cheia</button>
@@ -341,9 +343,22 @@ function ponto(i) {
   });
   pulo(i);
 }
+function marcarWO(ausente) {
+  if (!st.p[0] || !st.p[1]) return mostrarAviso(["Escolha os jogadores", "antes de marcar W.O."]);
+  if (st.fim && st.fim.ok) return mostrarAviso(["Jogo já encerrado", "use Desfazer para corrigir"]);
+  const venc = 1 - ausente, { alvo } = fmt(), n = precisa();
+  const placarWO = n === 1 ? `${alvo} a 0` : `${n} sets a 0`;
+  const aviso = (st.sets.length || st.cur[0] || st.cur[1]) ? "\n\nO placar atual deste jogo será substituído." : "";
+  if (!confirm(`Confirmar W.O. de ${nome(st.p[ausente])}?\n\nVitória de ${nome(st.p[venc])} por ${placarWO}.${aviso}`)) return;
+  mudar(() => {
+    st.sets = Array.from({ length: n }, () => venc === 0 ? [alvo, 0] : [0, alvo]);
+    st.cur = [0, 0]; st.crono = null; st.sorteio = null; st.trocou = false;
+    st.fim = { venc, ok: false, wo: true };
+  });
+}
 function encerrarJogo() {
   if (!st.fim || st.fim.ok) return;
-  resultados[st.jogo] = { p: [...st.p], sets: st.sets.map(x => [...x]), venc: st.p[st.fim.venc] };
+  resultados[st.jogo] = { p: [...st.p], sets: st.sets.map(x => [...x]), venc: st.p[st.fim.venc], ...(st.fim.wo ? { wo: true } : {}) };
   gravar(CHAVE_RES, resultados);
   mudar(() => { st.fim = { ...st.fim, ok: true }; });
 }
@@ -560,11 +575,13 @@ function renderVitoria(L) {
   const det = fmt().melhorDe > 1
     ? `${setsGanhos(i)} × ${setsGanhos(1 - i)} em sets · ` + st.sets.map(s => `${s[i]}-${s[1 - i]}`).join(", ")
     : `${st.sets[0][i]} × ${st.sets[0][1 - i]} contra ${nome(st.p[1 - i])}`;
+  const wo = !!st.fim.wo;
+  const detTxt = wo ? `${nome(st.p[1 - i])} não compareceu · W.O. (${fmt().melhorDe > 1 ? setsGanhos(i) + " sets a 0" : st.sets[0][i] + " a 0"})` : det;
   const cores = ["#f7993a", "#3db554", "#ffffff", "#ffad57"];
-  const conf = Array.from({ length: 60 }, (_, k) => `<i class="confete" style="left:${Math.random() * 100}%;background:${cores[k % 4]};animation-duration:${2.5 + Math.random() * 3}s;animation-delay:${-Math.random() * 5}s"></i>`).join("");
+  const conf = wo ? "" : Array.from({ length: 60 }, (_, k) => `<i class="confete" style="left:${Math.random() * 100}%;background:${cores[k % 4]};animation-duration:${2.5 + Math.random() * 3}s;animation-delay:${-Math.random() * 5}s"></i>`).join("");
   v.innerHTML = `${conf}<div><div class="foto" data-id="${id}"><span class="iniciais display">${esc(iniciais(id))}</span></div>
-    <div class="tit display">${st.jogo === "F" ? "Campeão!" : "Vitória!"}</div>
-    <div class="quem display">${esc(nome(id))}</div><div class="det">${esc(det)}</div>
+    <div class="tit display">${wo ? "Vitória por W.O." : st.jogo === "F" ? "Campeão!" : "Vitória!"}</div>
+    <div class="quem display">${esc(nome(id))}</div><div class="det">${esc(detTxt)}</div>
     <div class="fim-acoes">${ok
       ? `<span class="publicado">✓ Resultado publicado no site</span><button class="btn verde" id="v-proximo" type="button">Próximo jogo →</button>`
       : `<button class="btn verde grande" id="v-encerrar" type="button">✔ Encerrar jogo (Enter)</button><button class="btn ghost" id="v-desfazer" type="button">↶ Desfazer último ponto</button>
@@ -607,6 +624,8 @@ function renderControles(j, L) {
   $("sel-jogo").value = st.jogo;
   $("sel-p0").value = st.p[L[0]] || ""; $("sel-p1").value = st.p[L[1]] || "";
   $("sel-fmt").value = st.fmt;
+  $("wo0").textContent = `🚫 W.O. de ${primeiro(st.p[L[0]])}`;
+  $("wo1").textContent = `🚫 W.O. de ${primeiro(st.p[L[1]])}`;
   $("mais0").textContent = `+1 ${primeiro(st.p[L[0]])}  ←`;
   $("mais1").textContent = `→  +1 ${primeiro(st.p[L[1]])}`;
   const s1 = st.saque;
@@ -629,6 +648,7 @@ $("crono-aq").onclick = () => { mostrarControles(false); iniciarCrono("Aquecimen
 $("crono-int").onclick = () => { mostrarControles(false); iniciarCrono("Intervalo"); };
 $("crono-parar").onclick = pararCrono;
 $("inverter").onclick = () => mudar(() => { st.inverter = !st.inverter; });
+[0, 1].forEach(k => { $("wo" + k).onclick = () => { mostrarControles(false); marcarWO(L()[k]); }; });
 $("zerar").onclick = () => { if (confirm("Zerar o placar deste jogo?")) { if (st.fim && st.fim.ok) { delete resultados[st.jogo]; gravar(CHAVE_RES, resultados); } mudar(() => { Object.assign(st, { sets: [], cur: [0, 0], fim: null, trocou: false }); }); } };
 $("proximo").onclick = proximoJogo;
 $("cheia").onclick = telaCheia;
@@ -648,7 +668,7 @@ function copiarResultados() {
   const linhas = JOGOS.filter(j => resultados[j.id]).map(j => {
     const r = resultados[j.id], v = r.p.indexOf(r.venc);
     const pl = r.sets.length > 1 ? `${r.sets.filter(s => s[v] > s[1 - v]).length} × ${r.sets.filter(s => s[1 - v] > s[v]).length} (${r.sets.map(s => `${s[v]}-${s[1 - v]}`).join(", ")})` : `${r.sets[0][v]} × ${r.sets[0][1 - v]}`;
-    return `${j.dia} · ${j.fase.replace("Fase de grupos · ", "")}: *${primeiro(r.venc)}* ${pl} ${primeiro(r.p[1 - v])}`;
+    return `${j.dia} · ${j.fase.replace("Fase de grupos · ", "")}: *${primeiro(r.venc)}* ${pl} ${primeiro(r.p[1 - v])}${r.wo ? " (W.O.)" : ""}`;
   });
   const txt = linhas.length ? "🏓 *Resultados*\n" + linhas.join("\n") : "Nenhum jogo terminado ainda.";
   navigator.clipboard?.writeText(txt).then(() => mostrarAviso(["Copiado!", `${linhas.length} resultado(s)`]), () => prompt("Copie os resultados:", txt));

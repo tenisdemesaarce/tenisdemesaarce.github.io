@@ -1110,7 +1110,9 @@
     const r = R[id];
     if (r) {
       const ia = r.p.indexOf(p[0]), ib = 1 - ia;
-      if (r.sets.length === 1) return r.sets[0][ia] + " × " + r.sets[0][ib];
+      const wo = r.wo ? " <small>(W.O.)</small>" : "";
+      if (r.sets.length === 1) return r.sets[0][ia] + " × " + r.sets[0][ib] + wo;
+      if (r.wo) return setsDe(r, ia) + " × " + setsDe(r, ib) + wo;
       return setsDe(r, ia) + " × " + setsDe(r, ib) + " <small>(" + r.sets.map(s => s[ia] + "-" + s[ib]).join(", ") + ")</small>";
     }
     if (aoVivo(id)) {
