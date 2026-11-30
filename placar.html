@@ -472,10 +472,10 @@ const bipou = {};
 const CHAVE_SOM = "placar-tm-arce-som";
 const somLigado = () => { try { const v = localStorage.getItem(CHAVE_SOM); return v === null ? !new URLSearchParams(location.search).has("controle") : v === "1"; } catch { return true; } };
 const AUDIOS = {};
-["apito", "vitoria", "troca_de_lado", "match_point", "set_point", "rufar"].forEach(n => { try { const a = new Audio(`sons/${n}.mp3?v=3`); a.preload = "auto"; AUDIOS[n] = a; } catch {} });
+["apito", "vitoria", "troca_de_lado", "match_point", "set_point", "rufar"].forEach(n => { try { const a = new Audio(`sons/${n}.mp3?v=4`); a.preload = "auto"; AUDIOS[n] = a; } catch {} });
 function tocar(nome) {
   if (!somLigado()) return;
-  if (!AUDIOS[nome]) { try { AUDIOS[nome] = new Audio(`sons/${nome}.mp3?v=3`); } catch { return; } }
+  if (!AUDIOS[nome]) { try { AUDIOS[nome] = new Audio(`sons/${nome}.mp3?v=4`); } catch { return; } }
   try { const a = AUDIOS[nome].cloneNode(); a.volume = 1; a.play().catch(() => {}); } catch {}
 }
 function bip() {
@@ -519,7 +519,7 @@ function sortearSaque() {
   if (!st.p[0] || !st.p[1]) return mostrarAviso(["Escolha os jogadores", "antes de sortear o saque"]);
   if (st.fim || st.sets.length || st.cur[0] || st.cur[1]) return mostrarAviso(["O jogo já começou", "o sorteio do saque é antes da partida"]);
   const venc = crypto.getRandomValues(new Uint8Array(1))[0] % 2;
-  st.p.forEach(pid => { if (pid && !AUDIOS["saque_" + pid]) { try { const a = new Audio(`sons/saque_${pid}.mp3?v=3`); a.preload = "auto"; AUDIOS["saque_" + pid] = a; } catch {} } });
+  st.p.forEach(pid => { if (pid && !AUDIOS["saque_" + pid]) { try { const a = new Audio(`sons/saque_${pid}.mp3?v=4`); a.preload = "auto"; AUDIOS["saque_" + pid] = a; } catch {} } });
   mudar(() => { st.saque = venc; st.sorteio = { ini: Date.now(), venc }; st.crono = null; });
 }
 function tickSorteio() {
