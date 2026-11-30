@@ -424,7 +424,7 @@
         <a class="btn ghost" href="#regulamento">Ver regulamento</a>
       </div>
     </div>
-    <figure><img src="card.jpg?v=2" alt="Card Vem aí! do 2º Campeonato de Tênis de Mesa da ARCE: de 30/11 a 04/12, no Auditório, 16 atletas" width="1080" height="1440"></figure>
+    <figure><img src="card.jpg?v=3" alt="Card É hoje! do 2º Campeonato de Tênis de Mesa da ARCE: de 30/11 a 04/12, às 12h, todo dia no Auditório da ARCE" width="1080" height="1440"></figure>
   </div>
 </header>
 
@@ -881,13 +881,49 @@
     let alvo = fim, label = "Inscrições encerram em";
     if (modoEspera) { alvo = jogos; label = "O campeonato inicia em"; }
     if (now > alvo) { alvo = jogos; label = "Os jogos começam em"; }
-    if (now > jogos) { document.getElementById("cd-label").textContent = "Bola em jogo! 🏓"; document.querySelector(".clock").style.display = "none"; return; }
+    if (now >= Date.parse("2026-11-30T00:00:00-03:00")) { semanaDeJogos(now); return; }   // semana de jogos
     const s = Math.max(0, Math.floor((alvo - now) / 1000));
     document.getElementById("cd-label").textContent = label;
     document.getElementById("cd-d").textContent = Math.floor(s / 86400);
     document.getElementById("cd-h").textContent = String(Math.floor(s % 86400 / 3600)).padStart(2, "0");
     document.getElementById("cd-m").textContent = String(Math.floor(s % 3600 / 60)).padStart(2, "0");
     document.getElementById("cd-s").textContent = String(s % 60).padStart(2, "0");
+  }
+  // Semana de jogos: o topo mostra o jogo do dia e a contagem vai para os jogos de cada dia
+  const DIAS_JOGOS = [["2026-11-30", "grupos B e C"], ["2026-12-01", "grupos A e D"], ["2026-12-02", "3ª rodada dos grupos"],
+                      ["2026-12-03", "quartas de final"], ["2026-12-04", "semifinais e final"]];
+  const pega = id => document.getElementById(id);
+  const poe = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
+  function semanaDeJogos(now) {
+    const hojeIso = new Date(now).toLocaleDateString("sv-SE", { timeZone: "America/Fortaleza" });
+    const hoje = DIAS_JOGOS.find(([d]) => d === hojeIso);
+    const ini = d => Date.parse(d + "T12:00:00-03:00");
+    // topo
+    poe(pega("hero-tag"), "textContent", hoje ? "É HOJE! · " + hoje[1].toUpperCase() : "SEMANA DE JOGOS");
+    pega("hero-tag").style.background = "var(--green)";
+    poe(pega("hero-cta"), "textContent", "Acompanhe ao vivo"); poe(pega("hero-cta"), "href", location.href.split("#")[0] + "#disputa");
+    document.querySelectorAll("nav a.btn").forEach(a => { poe(a, "textContent", "Ao vivo"); poe(a, "href", location.href.split("#")[0] + "#disputa"); });
+    const lead = document.querySelector(".hero .lead");
+    poe(lead, "textContent", "Chegou a semana de jogos! Venha torcer no Auditório da ARCE, todo dia às 12h, e acompanhe aqui os resultados e a classificação em tempo real.");
+    const fatos = document.querySelectorAll(".hero .facts .fact:not(#fact-vagas)");
+    [["Onde", "Auditório"], ["Atletas", "16"]].forEach(([r, v], i) => { const f = fatos[2 + i]; if (!f) return; poe(f.querySelector("b"), "textContent", r); poe(f.querySelector("span"), "textContent", v); });
+    const fv = pega("fact-vagas");
+    if (fv) { fv.classList.remove("urgente", "espera"); poe(pega("fact-vagas-label"), "textContent", hoje ? "Hoje" : "Onde"); poe(pega("fact-vagas-valor"), "textContent", hoje ? hoje[1] : "Auditório da ARCE"); pega("fact-vagas-valor").hidden = false; }
+    // contagem
+    const clock = document.querySelector(".clock"), label = pega("cd-label");
+    let alvo = null, txt;
+    if (hoje && now < ini(hoje[0])) { alvo = ini(hoje[0]); txt = "Os jogos de hoje começam em"; }
+    else if (hoje && now < ini(hoje[0]) + 3600e3) txt = "Bola em jogo! Acompanhe os resultados ao vivo 🏓";
+    else { const prox = DIAS_JOGOS.map(([d]) => ini(d)).find(t => t > now); if (prox) { alvo = prox; txt = "Próximos jogos em"; } else txt = "Campeonato encerrado. Obrigado a todos! 🏆"; }
+    poe(label, "textContent", txt);
+    clock.style.display = alvo ? "" : "none";
+    if (alvo) {
+      const s = Math.max(0, Math.floor((alvo - now) / 1000));
+      pega("cd-d").textContent = Math.floor(s / 86400);
+      pega("cd-h").textContent = String(Math.floor(s % 86400 / 3600)).padStart(2, "0");
+      pega("cd-m").textContent = String(Math.floor(s % 3600 / 60)).padStart(2, "0");
+      pega("cd-s").textContent = String(s % 60).padStart(2, "0");
+    }
   }
   tick(); setInterval(tick, 1000);
 
