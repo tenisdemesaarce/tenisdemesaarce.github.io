@@ -1213,5 +1213,17 @@
   setInterval(buscar, 60000);   // garantia, caso a conexão ao vivo caia
 })();
 </script>
+<script>
+/* Links com # (ex.: /#resultados): o conteúdo acima muda depois que a página carrega (lista de inscritos, placar),
+   então reposiciona na seção algumas vezes, a menos que a pessoa já tenha rolado a página. */
+(() => {
+  if (!location.hash) return;
+  let mexeu = false;
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => addEventListener(ev, () => { mexeu = true; }, { once: true, passive: true }));
+  const ir = () => { if (mexeu) return; const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: "start", behavior: "instant" }); };
+  addEventListener("load", ir);
+  [400, 1200, 2500, 4000].forEach(t => setTimeout(ir, t));
+})();
+</script>
 </body>
 </html>
