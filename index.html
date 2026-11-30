@@ -300,7 +300,7 @@
   .dia li.aovivo .res { color: #ff7b70; }
   .tag-vivo { display: inline-block; background: #e8544a; color: #fff; font: 800 italic 13px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 4px 7px 3px; border-radius: 5px; margin-right: 6px; animation: piscar 1.2s infinite; vertical-align: 1px; }
   @keyframes piscar { 50% { opacity: .5; } }
-  #grupos { scroll-margin-top: 96px; }
+  #grupos, #resultados, #classificacao { scroll-margin-top: 96px; }
   .aovivo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(232, 84, 74, .1); border: 1px solid rgba(232, 84, 74, .55); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 24px; font-size: 18px; }
   .aovivo-banner .tag-vivo { font-size: 16px; }
   .aovivo-banner .placar-vivo { font: 800 italic 30px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
@@ -534,7 +534,6 @@
     </div>
 
     <h3 class="display sub-titulo" id="grupos">Grupos</h3>
-    <div class="aovivo-banner" id="aovivo" hidden></div>
     <p class="sub-intro">Definidos no sorteio ao vivo de 26/11, no Auditório da ARCE.</p>
     <div class="grupos">
       <div class="grupo"><h4 class="display">Grupo A</h4><ol><li><b>A1</b><span class="atleta">William Ferreira<small>CEE</small></span></li><li><b>A2</b><span class="atleta">Hélio Souza<small>CTR</small></span></li><li><b>A3</b><span class="atleta">Lívia Menescal<small>GAF</small></span></li><li><b>A4</b><span class="atleta">Diego Lima<small>CDR</small></span></li></ol><div class="rodape">6 jogos · avançam 1º e 2º</div></div>
@@ -543,11 +542,8 @@
       <div class="grupo"><h4 class="display">Grupo D</h4><ol><li><b>D1</b><span class="atleta">Micael Oliveira<small>GAF</small></span></li><li><b>D2</b><span class="atleta">Davi Garcia<small>CTR</small></span></li><li><b>D3</b><span class="atleta">Joana Maia<small>CTR</small></span></li><li><b>D4</b><span class="atleta">Roberto Sales<small>CTR</small></span></li></ol><div class="rodape">6 jogos · avançam 1º e 2º</div></div>
     </div>
 
-    <h3 class="display sub-titulo" id="classificacao">Classificação</h3>
-    <p class="sub-intro">Atualizada automaticamente ao fim de cada jogo. Vale o número de vitórias; no empate, confronto direto, saldo de sets e saldo de pontos.</p>
-    <div class="classif" id="classif"></div>
-
-    <h3 class="display sub-titulo">Tabela de jogos</h3>
+    <h3 class="display sub-titulo" id="resultados">Jogos e resultados</h3>
+    <div class="aovivo-banner" id="aovivo" hidden></div>
     <p class="sub-intro">Na segunda jogam os grupos A e B, e na terça os grupos C e D, com duas partidas para cada um. Na quarta acontece a última rodada de todos os grupos. Todo dia o início é às 12h, e os jogos seguem em sequência, na ordem da lista.</p>
     <div class="tabela">
       <div class="dia grupos-dia"><header><b>Segunda</b><em class="inicio">Início às 12h</em><span>30/11 · grupos A e B, 1ª e 2ª rodadas</span></header><ol>
@@ -584,6 +580,10 @@
         <li><b>Venc. Q1 × Venc. Q2</b><small>Semifinal 1</small></li><li><b>Venc. Q3 × Venc. Q4</b><small>Semifinal 2</small></li>
         <li><b>Perd. S1 × Perd. S2</b><small>Disputa de 3º lugar</small></li><li class="destaque"><b>Venc. S1 × Venc. S2</b><small>Final 🏆</small></li></ol></div>
     </div>
+
+    <h3 class="display sub-titulo" id="classificacao">Classificação</h3>
+    <p class="sub-intro">Atualizada automaticamente ao fim de cada jogo. Vale o número de vitórias; no empate, confronto direto, saldo de sets e saldo de pontos.</p>
+    <div class="classif" id="classif"></div>
 
     <h3 class="display sub-titulo">O chaveamento</h3>
     <p class="sub-intro">O 1º e o 2º do mesmo grupo ficam em lados opostos da chave e só podem se reencontrar na final.</p>
@@ -903,8 +903,8 @@
     // topo
     poe(pega("hero-tag"), "textContent", hoje ? "É HOJE! · " + hoje[1].toUpperCase() : "SEMANA DE JOGOS");
     pega("hero-tag").style.background = "var(--green)";
-    poe(pega("hero-cta"), "textContent", "Acompanhe ao vivo"); poe(pega("hero-cta"), "href", location.href.split("#")[0] + "#grupos");
-    document.querySelectorAll("nav a.btn").forEach(a => { poe(a, "textContent", "Ao vivo"); poe(a, "href", location.href.split("#")[0] + "#grupos"); });
+    poe(pega("hero-cta"), "textContent", "Acompanhe ao vivo"); poe(pega("hero-cta"), "href", location.href.split("#")[0] + "#resultados");
+    document.querySelectorAll("nav a.btn").forEach(a => { poe(a, "textContent", "Ao vivo"); poe(a, "href", location.href.split("#")[0] + "#resultados"); });
     const lead = document.querySelector(".hero .lead");
     poe(lead, "textContent", "Chegou a semana de jogos! Venha torcer no Auditório da ARCE, todo dia às 12h, e acompanhe aqui os resultados e a classificação em tempo real.");
     const fatos = document.querySelectorAll(".hero .facts .fact:not(#fact-vagas)");
