@@ -1152,7 +1152,8 @@
     const liJogo = j => {
       const r = R[j.id], vivo = aoVivo(j.id), li = document.createElement("li");
       li.className = r ? "feito" : vivo ? "aovivo" : "";
-      const adi = ADI[j.id] ? ' <small class="adiado">adiado de ' + curta(j.iso0) + "</small>" : "";
+      const para = ADI[j.id] && ADI[j.id].para, mov = para && para < j.iso0 ? "antecipado" : "adiado";
+      const adi = para && para !== j.iso0 ? ' <small class="adiado">' + mov + " de " + curta(j.iso0) + "</small>" : "";
       li.innerHTML = "<b>" + j.p.map(x => nomeCurto(x, r && r.venc)).join(" × ") + adi + "</b>" + ((r || vivo) ? '<span class="res">' + placarTxt(j.id, j.p) + "</span>" : "");
       return li;
     };
