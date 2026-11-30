@@ -472,10 +472,10 @@ const bipou = {};
 const CHAVE_SOM = "placar-tm-arce-som";
 const somLigado = () => { try { const v = localStorage.getItem(CHAVE_SOM); return v === null ? !new URLSearchParams(location.search).has("controle") : v === "1"; } catch { return true; } };
 const AUDIOS = {};
-["apito", "vitoria", "troca_de_lado", "match_point", "set_point", "tique", "sorteio_fim"].forEach(n => { try { const a = new Audio(`sons/${n}.mp3?v=1`); a.preload = "auto"; AUDIOS[n] = a; } catch {} });
+["apito", "vitoria", "troca_de_lado", "match_point", "set_point", "tique", "sorteio_fim"].forEach(n => { try { const a = new Audio(`sons/${n}.mp3?v=2`); a.preload = "auto"; AUDIOS[n] = a; } catch {} });
 function tocar(nome) {
   if (!somLigado()) return;
-  if (!AUDIOS[nome]) { try { AUDIOS[nome] = new Audio(`sons/${nome}.mp3?v=1`); } catch { return; } }
+  if (!AUDIOS[nome]) { try { AUDIOS[nome] = new Audio(`sons/${nome}.mp3?v=2`); } catch { return; } }
   try { const a = AUDIOS[nome].cloneNode(); a.volume = 1; a.play().catch(() => {}); } catch {}
 }
 function bip() {
