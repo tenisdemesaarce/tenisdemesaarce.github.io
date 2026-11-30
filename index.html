@@ -300,7 +300,8 @@
   .dia li.aovivo .res { color: #ff7b70; }
   .tag-vivo { display: inline-block; background: #e8544a; color: #fff; font: 800 italic 13px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 4px 7px 3px; border-radius: 5px; margin-right: 6px; animation: piscar 1.2s infinite; vertical-align: 1px; }
   @keyframes piscar { 50% { opacity: .5; } }
-  .aovivo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(232, 84, 74, .1); border: 1px solid rgba(232, 84, 74, .55); border-radius: var(--radius); padding: 14px 18px; margin: -8px 0 32px; font-size: 18px; }
+  #grupos { scroll-margin-top: 96px; }
+  .aovivo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(232, 84, 74, .1); border: 1px solid rgba(232, 84, 74, .55); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 24px; font-size: 18px; }
   .aovivo-banner .tag-vivo { font-size: 16px; }
   .aovivo-banner .placar-vivo { font: 800 italic 30px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
   .aovivo-banner .fase-vivo { color: var(--muted); font-size: 15px; width: 100%; }
@@ -521,7 +522,6 @@
   <div class="wrap">
     <h2 class="display">Fórmula de <em>disputa</em></h2>
     <p class="intro">Os 16 inscritos são divididos em 4 grupos de 4. Os 2 primeiros de cada grupo avançam para o mata-mata, até a final.</p>
-    <div class="aovivo-banner" id="aovivo" hidden></div>
     <div class="grid fases">
       <div class="card"><div class="num">16 → 8</div><h3>Fase de grupos</h3><p>Todos contra todos dentro do grupo: cada um faz 3 partidas. Jogos em <b>1 set de 15 pontos</b>. Avançam os 2 primeiros de cada grupo.</p>
         <ul class="quando"><li><b>Seg 30/11</b><span>grupos A e B, 1ª e 2ª rodadas</span></li><li><b>Ter 01/12</b><span>grupos C e D, 1ª e 2ª rodadas</span></li><li><b>Qua 02/12</b><span>3ª rodada de todos os grupos</span></li></ul></div>
@@ -533,7 +533,8 @@
         <ul class="quando"><li><b>Sex 04/12</b><span>final</span></li></ul></div>
     </div>
 
-    <h3 class="display sub-titulo">Os grupos</h3>
+    <h3 class="display sub-titulo" id="grupos">Grupos</h3>
+    <div class="aovivo-banner" id="aovivo" hidden></div>
     <p class="sub-intro">Definidos no sorteio ao vivo de 26/11, no Auditório da ARCE.</p>
     <div class="grupos">
       <div class="grupo"><h4 class="display">Grupo A</h4><ol><li><b>A1</b><span class="atleta">William Ferreira<small>CEE</small></span></li><li><b>A2</b><span class="atleta">Hélio Souza<small>CTR</small></span></li><li><b>A3</b><span class="atleta">Lívia Menescal<small>GAF</small></span></li><li><b>A4</b><span class="atleta">Diego Lima<small>CDR</small></span></li></ol><div class="rodape">6 jogos · avançam 1º e 2º</div></div>
@@ -646,7 +647,7 @@
           <li>Categoria única de simples (1x1), aberta a todos.</li>
           <li>4 grupos de 4, sorteados ao vivo em <span data-cfg="sorteio"></span>. Todos jogam contra todos dentro do grupo.</li>
           <li>Os 2 primeiros de cada grupo avançam para as quartas de final. Veja a <a href="#disputa">fórmula de disputa</a>.</li>
-          <li>A <a href="#disputa">tabela de jogos</a> já mostra quem joga em cada dia. Os nomes entram depois do sorteio.</li>
+          <li>A <a href="#disputa">tabela de jogos</a> mostra quem joga em cada dia, na ordem dos jogos.</li>
         </ul>
       </details>
       <details>
@@ -902,8 +903,8 @@
     // topo
     poe(pega("hero-tag"), "textContent", hoje ? "É HOJE! · " + hoje[1].toUpperCase() : "SEMANA DE JOGOS");
     pega("hero-tag").style.background = "var(--green)";
-    poe(pega("hero-cta"), "textContent", "Acompanhe ao vivo"); poe(pega("hero-cta"), "href", location.href.split("#")[0] + "#disputa");
-    document.querySelectorAll("nav a.btn").forEach(a => { poe(a, "textContent", "Ao vivo"); poe(a, "href", location.href.split("#")[0] + "#disputa"); });
+    poe(pega("hero-cta"), "textContent", "Acompanhe ao vivo"); poe(pega("hero-cta"), "href", location.href.split("#")[0] + "#grupos");
+    document.querySelectorAll("nav a.btn").forEach(a => { poe(a, "textContent", "Ao vivo"); poe(a, "href", location.href.split("#")[0] + "#grupos"); });
     const lead = document.querySelector(".hero .lead");
     poe(lead, "textContent", "Chegou a semana de jogos! Venha torcer no Auditório da ARCE, todo dia às 12h, e acompanhe aqui os resultados e a classificação em tempo real.");
     const fatos = document.querySelectorAll(".hero .facts .fact:not(#fact-vagas)");
