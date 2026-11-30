@@ -230,6 +230,7 @@
     <button class="btn ghost" id="wo0" type="button"></button>
     <button class="btn ghost" id="wo1" type="button"></button>
     <button class="btn ghost" id="copiar" type="button">Copiar resultados</button>
+    <button class="btn ghost" id="som" type="button"></button>
     <button class="btn ghost" id="apagar-tudo" type="button">🗑 Apagar todos os resultados</button>
     <button class="btn ghost" id="cheia" type="button">⛶ Tela cheia</button>
     <span class="sep"></span>
@@ -467,7 +468,17 @@ function proximoJogo() {
 function iniciarCrono(tipo) { st.crono = { tipo, ini: Date.now(), dur: 60000 }; publicar(); }
 function pararCrono() { if (st.crono) { st.crono = null; publicar(); } }
 const bipou = {};
+/* ---------- sons (desligados na janela ?controle, para não tocar duas vezes no mesmo computador) ---------- */
+const CHAVE_SOM = "placar-tm-arce-som";
+const somLigado = () => { try { const v = localStorage.getItem(CHAVE_SOM); return v === null ? !new URLSearchParams(location.search).has("controle") : v === "1"; } catch { return true; } };
+const AUDIOS = {};
+["apito", "vitoria", "troca_de_lado", "match_point", "set_point"].forEach(n => { try { const a = new Audio(`sons/${n}.mp3?v=1`); a.preload = "auto"; AUDIOS[n] = a; } catch {} });
+function tocar(nome) {
+  if (!somLigado() || !AUDIOS[nome]) return;
+  try { const a = AUDIOS[nome].cloneNode(); a.volume = 1; a.play().catch(() => {}); } catch {}
+}
 function bip() {
+  if (!somLigado()) return;
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     [0, .35, .7].forEach(t0 => {
@@ -494,7 +505,7 @@ function tickCrono() {
   document.getElementById("crono-sub").textContent = rest > 0
     ? (c.tipo === "Aquecimento" ? "antes da partida" : "entre os sets")
     : (c.tipo === "Aquecimento" ? "Fim do aquecimento!" : "Fim do intervalo!");
-  if (rest <= 0 && !bipou[c.ini]) { bipou[c.ini] = 1; if (rest > -1500) bip(); }
+  if (rest <= 0 && !bipou[c.ini]) { bipou[c.ini] = 1; if (rest > -1500) { if (c.tipo === "Aquecimento") tocar("apito"); else bip(); } }
 }
 setInterval(tickCrono, 200);
 
@@ -666,6 +677,7 @@ function renderVitoria(L) {
       : `<button class="btn verde grande" id="v-encerrar" type="button">✔ Encerrar jogo (Enter)</button><button class="btn ghost" id="v-desfazer" type="button">↶ Desfazer último ponto</button>
          <small>O resultado só vai para o site depois de encerrar o jogo.</small>`}</div></div>`;
   carregarFotos(v);
+  if (!ok && !wo && !carregandoPagina) tocar("vitoria");      // vitória acabou de acontecer
   const b1 = document.getElementById("v-encerrar"), b2 = document.getElementById("v-desfazer"), b3 = document.getElementById("v-proximo");
   if (b1) b1.onclick = encerrarJogo;
   if (b2) b2.onclick = desfazer;
@@ -679,6 +691,9 @@ function pulo(i) {
 }
 let tAviso;
 function mostrarAviso([tit, sub, tipo]) {
+  if (/^Troca de lado/.test(tit) || /^Set de /.test(tit)) tocar("troca_de_lado");
+  else if (tipo === "match") tocar("match_point");
+  else if (tipo === "set") tocar("set_point");
   const a = $("aviso");
   a.className = "aviso display" + (tipo ? " " + tipo : "") + (a.classList.contains("on") ? " on" : "");
   a.innerHTML = `${esc(tit)}${sub ? `<small>${esc(sub)}</small>` : ""}`;
@@ -746,6 +761,9 @@ $("zerar").onclick = () => { if (confirm("Zerar o placar deste jogo?")) { if (st
 $("proximo").onclick = proximoJogo;
 $("cheia").onclick = telaCheia;
 $("copiar").onclick = copiarResultados;
+function rotuloSom() { $("som").textContent = somLigado() ? "🔊 Som ligado nesta tela" : "🔇 Som desligado nesta tela"; }
+$("som").onclick = () => { try { localStorage.setItem(CHAVE_SOM, somLigado() ? "0" : "1"); } catch {} rotuloSom(); if (somLigado()) tocar("set_point"); };
+rotuloSom();
 $("apagar-tudo").onclick = () => {
   if (!confirm("Apagar TODOS os resultados e zerar o placar, em todos os aparelhos? Use só para limpar testes.")) return;
   resultados = {}; gravar(CHAVE_RES, resultados);
@@ -787,7 +805,9 @@ addEventListener("keydown", e => {
 let tMexeu; addEventListener("mousemove", () => { document.body.classList.add("mexeu"); clearTimeout(tMexeu); tMexeu = setTimeout(() => document.body.classList.remove("mexeu"), 2500); });
 
 if (new URLSearchParams(location.search).has("controle")) mostrarControles(true);
+let carregandoPagina = true;
 render();
+carregandoPagina = false;
 conectar();
 </script>
 </body>
