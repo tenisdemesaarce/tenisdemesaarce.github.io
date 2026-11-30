@@ -221,6 +221,8 @@
   </div>
   <div class="ctl-linha">
     <button class="btn verde" id="proximo" type="button">Próximo jogo →</button>
+    <button class="btn ghost" id="subir" type="button" title="Jogar este jogo antes do anterior">⬆ Subir na ordem</button>
+    <button class="btn ghost" id="descer" type="button" title="Jogar este jogo depois do seguinte">⬇ Descer na ordem</button>
     <button class="btn ghost" id="adiar" type="button">📅 Adiar para o dia seguinte</button>
     <button class="btn ghost" id="antecipar" type="button">⏩ Antecipar</button>
     <button class="btn ghost" id="desadiar" type="button" hidden>↩ Voltar ao dia original</button>
@@ -283,7 +285,9 @@ const dataCurta = iso => iso.slice(8) + "/" + iso.slice(5, 7);
 // reorganiza a tabela: cada jogo adiado vai para o fim da fase de grupos do novo dia
 function aplicarAgenda() {
   JOGOS.forEach(j => { j.iso = (adiados[j.id] && adiados[j.id].para) || j.iso0; j.dia = NOME_DIA[j.iso]; });
-  const chave = j => [DIAS_ORDEM.indexOf(j.iso), j.g ? 0 : 1, j.iso === j.iso0 ? 0 : 1, adiados[j.id] ? adiados[j.id].em : 0, j.ordem0];
+  const ORD = adiados._ordem || {};
+  const posManual = j => { const l = ORD[j.iso]; if (!l || !j.g) return 0; const i = l.indexOf(j.id); return i < 0 ? 999 : i; };
+  const chave = j => [DIAS_ORDEM.indexOf(j.iso), j.g ? 0 : 1, posManual(j), j.iso === j.iso0 ? 0 : 1, adiados[j.id] ? adiados[j.id].em : 0, j.ordem0];
   JOGOS.sort((a, b) => { const x = chave(a), y = chave(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
   DIAS_ORDEM.forEach(iso => {
     JOGOS.filter(j => j.iso === iso && j.g).forEach((j, k) => {
@@ -441,6 +445,16 @@ function desfazerAdiamento() {
   const j = jogoPorId(st.jogo); if (!adiados[j.id]) return;
   if (!confirm(`Voltar ${nome(j.p[0])} × ${nome(j.p[1])} para o dia original (${NOME_DIA[j.iso0]})?`)) return;
   delete adiados[j.id]; gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
+  publicar();
+}
+function moverNaFila(delta) {
+  const j = jogoPorId(st.jogo); if (!j.g) return;
+  const lista = JOGOS.filter(x => x.iso === j.iso && x.g).map(x => x.id);
+  const i = lista.indexOf(j.id), k = i + delta;
+  if (k < 0 || k >= lista.length) return;
+  [lista[i], lista[k]] = [lista[k], lista[i]];
+  adiados._ordem = { ...(adiados._ordem || {}), [j.iso]: lista };
+  gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
   publicar();
 }
 function proximoJogo() {
@@ -690,6 +704,9 @@ function renderControles(j, L) {
   $("sel-p0").value = st.p[L[0]] || ""; $("sel-p1").value = st.p[L[1]] || "";
   $("sel-fmt").value = st.fmt;
   const jj = jogoPorId(st.jogo);
+  const doDia = JOGOS.filter(x => x.iso === jj.iso && x.g), posDia = doDia.findIndex(x => x.id === jj.id);
+  $("subir").hidden = !jj.g || posDia <= 0;
+  $("descer").hidden = !jj.g || posDia < 0 || posDia >= doDia.length - 1;
   $("adiar").hidden = !jj.g || !!resultados[jj.id] || !!st.fim || jj.iso === "2026-12-03";
   $("desadiar").hidden = !adiados[jj.id] || !!resultados[jj.id];
   const dest = jj.g && !resultados[jj.id] && !st.fim ? destinoAntecipar(jj) : null;
@@ -720,6 +737,8 @@ $("crono-int").onclick = () => { mostrarControles(false); iniciarCrono("Interval
 $("crono-parar").onclick = pararCrono;
 $("inverter").onclick = () => mudar(() => { st.inverter = !st.inverter; });
 [0, 1].forEach(k => { $("wo" + k).onclick = () => { mostrarControles(false); marcarWO(L()[k]); }; });
+$("subir").onclick = () => moverNaFila(-1);
+$("descer").onclick = () => moverNaFila(1);
 $("adiar").onclick = adiarJogo;
 $("antecipar").onclick = anteciparJogo;
 $("desadiar").onclick = desfazerAdiamento;

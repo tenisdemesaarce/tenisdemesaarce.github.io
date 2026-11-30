@@ -1068,7 +1068,8 @@
   // agenda: jogos de grupo de um dia, com os adiados indo para o fim da lista do novo dia
   function jogosDoDia(iso) {
     const dia = j => (ADI[j.id] && ADI[j.id].para) || j.iso0;
-    return JG.filter(j => dia(j) === iso).sort((a, b) => (a.iso0 === iso ? 0 : 1) - (b.iso0 === iso ? 0 : 1)
+    const l = (ADI._ordem || {})[iso], pos = j => { if (!l) return 0; const i = l.indexOf(j.id); return i < 0 ? 999 : i; };
+    return JG.filter(j => dia(j) === iso).sort((a, b) => pos(a) - pos(b) || (a.iso0 === iso ? 0 : 1) - (b.iso0 === iso ? 0 : 1)
       || ((ADI[a.id] || {}).em || 0) - ((ADI[b.id] || {}).em || 0) || a.ordem0 - b.ordem0);
   }
 
