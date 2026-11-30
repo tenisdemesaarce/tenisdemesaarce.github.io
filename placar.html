@@ -221,6 +221,8 @@
   </div>
   <div class="ctl-linha">
     <button class="btn verde" id="proximo" type="button">Próximo jogo →</button>
+    <button class="btn ghost" id="adiar" type="button">📅 Adiar para o dia seguinte</button>
+    <button class="btn ghost" id="desadiar" type="button" hidden>↩ Voltar ao dia original</button>
     <button class="btn ghost" id="zerar" type="button">Zerar placar</button>
     <button class="btn ghost" id="wo0" type="button"></button>
     <button class="btn ghost" id="wo1" type="button"></button>
@@ -272,13 +274,31 @@ DIAS.forEach(d => d.jogos.forEach(([g, a, b], k) => JOGOS.push({
   ["S1", "Semifinal 1", "Venc. Q1 × Venc. Q2", "md3", "2026-12-04"], ["S2", "Semifinal 2", "Venc. Q3 × Venc. Q4", "md3", "2026-12-04"],
   ["T3", "Disputa de 3º lugar", "Perd. S1 × Perd. S2", "md3", "2026-12-04"], ["F", "Grande final", "Venc. S1 × Venc. S2", "md5", "2026-12-04"],
 ].forEach(([id, fase, quem, fmt, iso]) => JOGOS.push({ id, fase, quem, fmt, iso, dia: iso.endsWith("03") ? "Quinta 03/12" : "Sexta 04/12", p: [null, null] }));
+JOGOS.forEach((j, k) => { j.iso0 = j.iso; j.num0 = j.num; j.ordem0 = k; j.g = j.fmt === "g15" ? j.fase.split("Grupo ")[1][0] : null; });
 const jogoPorId = id => JOGOS.find(j => j.id === id);
+const DIAS_ORDEM = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"];
+const NOME_DIA = { "2026-11-30": "Segunda 30/11", "2026-12-01": "Terça 01/12", "2026-12-02": "Quarta 02/12", "2026-12-03": "Quinta 03/12", "2026-12-04": "Sexta 04/12" };
+const dataCurta = iso => iso.slice(8) + "/" + iso.slice(5, 7);
+// reorganiza a tabela: cada jogo adiado vai para o fim da fase de grupos do novo dia
+function aplicarAgenda() {
+  JOGOS.forEach(j => { j.iso = (adiados[j.id] && adiados[j.id].para) || j.iso0; j.dia = NOME_DIA[j.iso]; });
+  const chave = j => [DIAS_ORDEM.indexOf(j.iso), j.g ? 0 : 1, j.iso === j.iso0 ? 0 : 1, adiados[j.id] ? adiados[j.id].em : 0, j.ordem0];
+  JOGOS.sort((a, b) => { const x = chave(a), y = chave(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+  DIAS_ORDEM.forEach(iso => {
+    JOGOS.filter(j => j.iso === iso && j.g).forEach((j, k) => {
+      j.num = k + 1;
+      j.fase = `Fase de grupos · Grupo ${j.g} · Jogo ${k + 1}` + (j.iso !== j.iso0 ? ` (adiado de ${dataCurta(j.iso0)})` : "");
+    });
+  });
+}
 
 /* ---------- estado ---------- */
 const CHAVE = "placar-tm-arce-2026", CHAVE_RES = CHAVE + "-resultados";
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let resultados = ler(CHAVE_RES, {});
+let adiados = ler(CHAVE + "-adiados", {});
+aplicarAgenda();
 let st = ler(CHAVE, null);
 let canal = null; try { canal = new BroadcastChannel(CHAVE); } catch {}
 
@@ -381,6 +401,26 @@ function trocarJogo(id) {
   const r = resultados[j.id]; if (r && j.p[0] === null) st.p = [...r.p];
   publicar();
 }
+function adiarJogo() {
+  const j = jogoPorId(st.jogo);
+  if (!j.g) return mostrarAviso(["Só jogos da fase de grupos", "podem ser adiados por aqui"]);
+  if (resultados[j.id] || st.fim) return mostrarAviso(["Este jogo já terminou", "não dá para adiar"]);
+  const para = DIAS_ORDEM[DIAS_ORDEM.indexOf(j.iso) + 1];
+  const quem = `${nome(j.p[0])} × ${nome(j.p[1])}`;
+  const zera = (st.sets.length || st.cur[0] || st.cur[1]) ? "\n\nO placar atual deste jogo será zerado." : "";
+  if (!confirm(`Adiar ${quem} (${j.dia}) para ${NOME_DIA[para]}?\n\nEle vai para o fim dos jogos de grupo de ${dataCurta(para)} e a tabela se reorganiza sozinha.${zera}`)) return;
+  const de = j.iso;
+  adiados[j.id] = { para, em: Date.now() }; gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
+  const prox = JOGOS.find(x => x.iso === de && x.id !== j.id && !resultados[x.id]) || jogoPadrao();
+  st = novoEstado(prox);
+  publicar(["Jogo adiado", `${quem} → ${NOME_DIA[para]}`]);
+}
+function desfazerAdiamento() {
+  const j = jogoPorId(st.jogo); if (!adiados[j.id]) return;
+  if (!confirm(`Voltar ${nome(j.p[0])} × ${nome(j.p[1])} para o dia original (${NOME_DIA[j.iso0]})?`)) return;
+  delete adiados[j.id]; gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
+  publicar();
+}
 function proximoJogo() {
   const i = JOGOS.findIndex(j => j.id === st.jogo);
   const prox = JOGOS.slice(i + 1).find(j => !resultados[j.id]) || JOGOS[i + 1];
@@ -472,7 +512,7 @@ function marcarOnline(ok) {
 }
 function enviar(aviso) {
   const corpo = { v: versao, origem: ORIGEM, st: JSON.stringify({ ...st, hist: (st.hist || []).slice(-60) }),
-                  res: JSON.stringify(resultados), aviso: aviso ? JSON.stringify(aviso) : null, avisoId: aviso ? ORIGEM + versao : null };
+                  res: JSON.stringify(resultados), adi: JSON.stringify(adiados), aviso: aviso ? JSON.stringify(aviso) : null, avisoId: aviso ? ORIGEM + versao : null };
   fetch(FIREBASE + ".json", { method: "PUT", body: JSON.stringify(corpo) })
     .then(r => { if (!r.ok) throw new Error(r.status); marcarOnline(true); })
     .catch(() => marcarOnline(false));
@@ -485,6 +525,8 @@ function aplicarRemoto(d) {
   try { novoSt = JSON.parse(d.st); novoRes = JSON.parse(d.res) || {}; } catch { return; }
   versao = d.v; gravar(CHAVE + "-v", versao);
   st = novoSt; resultados = novoRes; gravar(CHAVE, st); gravar(CHAVE_RES, resultados);
+  try { adiados = d.adi ? JSON.parse(d.adi) || {} : {}; } catch { adiados = {}; }
+  gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
   render(); tickCrono();
   if (d.aviso && d.origem !== ORIGEM && d.avisoId !== avisoVisto) { avisoVisto = d.avisoId; try { mostrarAviso(JSON.parse(d.aviso)); } catch {} }
 }
@@ -500,7 +542,7 @@ function conectar() {
 function publicar(aviso) {
   versao = Math.max(Date.now(), versao + 1);
   gravar(CHAVE, st); gravar(CHAVE + "-v", versao);
-  if (canal) canal.postMessage({ st, resultados, aviso, versao });
+  if (canal) canal.postMessage({ st, resultados, adiados, aviso, versao });
   enviar(aviso);
   render(); tickCrono(); if (aviso) mostrarAviso(aviso);
 }
@@ -508,6 +550,7 @@ function receber(dados) {
   if (dados.versao && dados.versao <= versao) return;
   if (dados.versao) { versao = dados.versao; gravar(CHAVE + "-v", versao); }
   st = dados.st; resultados = dados.resultados || resultados;
+  if (dados.adiados) { adiados = dados.adiados; gravar(CHAVE + "-adiados", adiados); aplicarAgenda(); }
   render(); tickCrono(); if (dados.aviso) mostrarAviso(dados.aviso);
 }
 if (canal) canal.onmessage = e => receber(e.data);
@@ -624,6 +667,9 @@ function renderControles(j, L) {
   $("sel-jogo").value = st.jogo;
   $("sel-p0").value = st.p[L[0]] || ""; $("sel-p1").value = st.p[L[1]] || "";
   $("sel-fmt").value = st.fmt;
+  const jj = jogoPorId(st.jogo);
+  $("adiar").hidden = !jj.g || !!resultados[jj.id] || !!st.fim || jj.iso === "2026-12-03";
+  $("desadiar").hidden = !adiados[jj.id] || !!resultados[jj.id];
   $("wo0").textContent = `🚫 W.O. de ${primeiro(st.p[L[0]])}`;
   $("wo1").textContent = `🚫 W.O. de ${primeiro(st.p[L[1]])}`;
   $("mais0").textContent = `+1 ${primeiro(st.p[L[0]])}  ←`;
@@ -649,6 +695,8 @@ $("crono-int").onclick = () => { mostrarControles(false); iniciarCrono("Interval
 $("crono-parar").onclick = pararCrono;
 $("inverter").onclick = () => mudar(() => { st.inverter = !st.inverter; });
 [0, 1].forEach(k => { $("wo" + k).onclick = () => { mostrarControles(false); marcarWO(L()[k]); }; });
+$("adiar").onclick = adiarJogo;
+$("desadiar").onclick = desfazerAdiamento;
 $("zerar").onclick = () => { if (confirm("Zerar o placar deste jogo?")) { if (st.fim && st.fim.ok) { delete resultados[st.jogo]; gravar(CHAVE_RES, resultados); } mudar(() => { Object.assign(st, { sets: [], cur: [0, 0], fim: null, trocou: false }); }); } };
 $("proximo").onclick = proximoJogo;
 $("cheia").onclick = telaCheia;
@@ -656,6 +704,7 @@ $("copiar").onclick = copiarResultados;
 $("apagar-tudo").onclick = () => {
   if (!confirm("Apagar TODOS os resultados e zerar o placar, em todos os aparelhos? Use só para limpar testes.")) return;
   resultados = {}; gravar(CHAVE_RES, resultados);
+  adiados = {}; gravar(CHAVE + "-adiados", adiados); aplicarAgenda();
   st = novoEstado(jogoPadrao()); publicar();
 };
 $("fechar").onclick = () => mostrarControles(false);

@@ -291,6 +291,7 @@
   .dia li { counter-increment: j; display: grid; grid-template-columns: 22px 1fr; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
   .dia li:last-child { border-bottom: 0; }
   /* resultados ao vivo (lidos do placar) */
+  .dia li b small.adiado { display: inline; grid-column: auto; color: var(--orange); font-size: 12px; font-weight: 700; margin-left: 4px; }
   .dia li .res { grid-column: 2; font-size: 14px; font-weight: 700; color: var(--green); }
   .dia li .res small { display: inline; color: var(--muted); font-weight: 500; }
   .dia li.feito b { font-weight: 500; color: var(--muted); }
@@ -1059,7 +1060,16 @@
   const nome = id => A[id] ? A[id][0] : "?";
   const prim = id => A[id] ? A[id][0].split(" ")[0] : "?";
   const setor = id => A[id] ? A[id][1] : "";
-  let R = {}, S = null;
+  let R = {}, S = null, ADI = {};
+  JG.forEach((j, k) => { j.iso0 = j.id.slice(0, 10); j.ordem0 = k; });
+  const ISO_DIAS = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"];
+  const curta = iso => iso.slice(8) + "/" + iso.slice(5, 7);
+  // agenda: jogos de grupo de um dia, com os adiados indo para o fim da lista do novo dia
+  function jogosDoDia(iso) {
+    const dia = j => (ADI[j.id] && ADI[j.id].para) || j.iso0;
+    return JG.filter(j => dia(j) === iso).sort((a, b) => (a.iso0 === iso ? 0 : 1) - (b.iso0 === iso ? 0 : 1)
+      || ((ADI[a.id] || {}).em || 0) - ((ADI[b.id] || {}).em || 0) || a.ordem0 - b.ordem0);
+  }
 
   const venceuSet = (s, i) => s[i] > s[1 - i];
   const setsDe = (r, i) => r.sets.filter(s => venceuSet(s, i)).length;
@@ -1139,14 +1149,19 @@
         "</tbody></table></div>";
     }).join("");
     // tabela: fase de grupos
-    document.querySelectorAll(".dia.grupos-dia li").forEach((li, n) => {
-      const j = JG[n]; if (!j) return;
-      const r = R[j.id], vivo = aoVivo(j.id);
+    const liJogo = j => {
+      const r = R[j.id], vivo = aoVivo(j.id), li = document.createElement("li");
       li.className = r ? "feito" : vivo ? "aovivo" : "";
-      li.innerHTML = "<b>" + j.p.map(x => nomeCurto(x, r && r.venc)).join(" × ") + "</b>" + ((r || vivo) ? '<span class="res">' + placarTxt(j.id, j.p) + "</span>" : "");
-    });
+      const adi = ADI[j.id] ? ' <small class="adiado">adiado de ' + curta(j.iso0) + "</small>" : "";
+      li.innerHTML = "<b>" + j.p.map(x => nomeCurto(x, r && r.venc)).join(" × ") + adi + "</b>" + ((r || vivo) ? '<span class="res">' + placarTxt(j.id, j.p) + "</span>" : "");
+      return li;
+    };
+    document.querySelectorAll(".dia.grupos-dia ol").forEach((ol, n) => { ol.replaceChildren(...jogosDoDia(ISO_DIAS[n]).map(liJogo)); });
+    // jogos de grupo adiados para quinta entram antes das quartas
+    const olQui = document.querySelector(".tabela .dia:not(.grupos-dia) ol");
+    if (olQui) { olQui.querySelectorAll("li.extra").forEach(x => x.remove()); jogosDoDia(ISO_DIAS[3]).reverse().forEach(j => { const li = liJogo(j); li.classList.add("extra"); olQui.prepend(li); }); }
     // tabela: mata-mata (quinta e sexta)
-    document.querySelectorAll(".tabela .dia:not(.grupos-dia) li").forEach((li, n) => {
+    document.querySelectorAll(".tabela .dia:not(.grupos-dia) li:not(.extra)").forEach((li, n) => {
       const id = MM[n]; if (!id) return;
       if (!li.dataset.rot) { const sm = li.querySelector("small"); li.dataset.rot = sm ? sm.textContent : ""; }
       const p = jogadoresMM(id, C), r = R[id], vivo = aoVivo(id);
@@ -1174,7 +1189,7 @@
     const bn = document.getElementById("aovivo"), idv = S && S.jogo;
     if (idv && aoVivo(idv)) {
       const jg = JG.find(j => j.id === idv);
-      const fase = jg ? "Fase de grupos · Grupo " + jg.g + " · Jogo " + jg.k : (NOME_MM[idv] || "");
+      const fase = jg ? "Fase de grupos · Grupo " + jg.g : (NOME_MM[idv] || "");
       const sets = S.sets || [], s0 = sets.filter(s => venceuSet(s, 0)).length, s1 = sets.filter(s => venceuSet(s, 1)).length;
       bn.innerHTML = '<span class="tag-vivo">Ao vivo</span><b>' + esc(nome(S.p[0])) + '</b><span class="placar-vivo">' + pontosVivo()[0] + " × " + pontosVivo()[1] + "</span><b>" +
         esc(nome(S.p[1])) + '</b><span class="fase-vivo">' + esc(fase) + (jg ? "" : " · sets " + s0 + " × " + s1) + (S.fim ? " · fim de jogo, aguardando o encerramento" : "") + "</span>";
@@ -1183,7 +1198,7 @@
   }
 
   function aplicar(d) {
-    try { R = d && d.res ? (JSON.parse(d.res) || {}) : {}; S = d && d.st ? JSON.parse(d.st) : null; } catch (e) { return; }
+    try { R = d && d.res ? (JSON.parse(d.res) || {}) : {}; S = d && d.st ? JSON.parse(d.st) : null; ADI = d && d.adi ? (JSON.parse(d.adi) || {}) : {}; } catch (e) { return; }
     render();
   }
   const buscar = () => fetch(FB).then(r => r.json()).then(aplicar).catch(() => {});
