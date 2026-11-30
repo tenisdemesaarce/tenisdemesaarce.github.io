@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2º Campeonato de Tênis de Mesa da ARCE</title>
-<meta name="description" content="Inscrições abertas para o 2º Campeonato de Tênis de Mesa da ARCE, de 30/11 a 04/12/2026.">
+<meta name="description" content="2º Campeonato de Tênis de Mesa da ARCE, de 30/11 a 04/12/2026: jogos, resultados e classificação ao vivo.">
 <meta property="og:title" content="2º Campeonato de Tênis de Mesa da ARCE">
-<meta property="og:description" content="Inscrições abertas! Jogos de 30/11 a 04/12, no horário do almoço.">
+<meta property="og:description" content="Jogos de 30/11 a 04/12, às 12h, no Auditório da ARCE. Resultados e classificação ao vivo!">
 <meta property="og:image" content="card.jpg">
 <link rel="icon" href="favicon.png?v=2" type="image/png" sizes="64x64">
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
@@ -301,6 +301,7 @@
   .tag-vivo { display: inline-block; background: #e8544a; color: #fff; font: 800 italic 13px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 4px 7px 3px; border-radius: 5px; margin-right: 6px; animation: piscar 1.2s infinite; vertical-align: 1px; }
   @keyframes piscar { 50% { opacity: .5; } }
   #grupos, #resultados, #classificacao { scroll-margin-top: 96px; }
+  #inscricao, #vagas-restantes { display: none !important; }   /* inscrições encerradas: seção fora do site */
   .aovivo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(232, 84, 74, .1); border: 1px solid rgba(232, 84, 74, .55); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 24px; font-size: 18px; }
   .aovivo-banner .tag-vivo { font-size: 16px; }
   .aovivo-banner .placar-vivo { font: 800 italic 30px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
@@ -398,20 +399,19 @@
     <a class="brand" href="#topo"><span class="brand-longo">2<i class="ord">o</i> CAMPEONATO DE </span>TÊNIS DE MESA <span class="brand-arce">ARCE</span></a>
     <ul>
       <li><a href="#evento">O evento</a></li>
-      <li><a href="#inscricao">Inscrição</a></li>
       <li><a href="#inscritos">Inscritos</a></li>
       <li><a href="#disputa">Disputa</a></li>
       <li><a href="#regulamento">Regulamento</a></li>
       <li><a href="#premiacao">Premiação</a></li>
     </ul>
-    <a class="btn small" href="#inscricao">Inscreva-se</a>
+    <a class="btn small" href="#resultados">Ao vivo</a>
   </div>
 </nav>
 
 <header class="hero" id="topo">
   <div class="wrap">
     <div>
-      <span class="tag" id="hero-tag">INSCRIÇÕES ABERTAS</span>
+      <span class="tag" id="hero-tag">SEMANA DE JOGOS</span>
       <h1 class="display"><span class="sub">2<i class="ord">o</i> Campeonato de</span>Tênis de Mesa da ARCE</h1>
       <p class="lead">A revanche chegou! Uma semana de jogos no horário do almoço, com torcida, troféus e muita resenha. Todos os níveis são bem-vindos.</p>
       <div class="facts">
@@ -422,7 +422,7 @@
         <div class="fact destaque" id="fact-vagas"><b id="fact-vagas-label">Vagas restantes</b><span id="fact-vagas-valor">–</span></div>
       </div>
       <div class="cta">
-        <a class="btn" href="#inscricao" id="hero-cta">Quero me inscrever</a>
+        <a class="btn" href="#resultados" id="hero-cta">Acompanhe ao vivo</a>
         <a class="btn ghost" href="#regulamento">Ver regulamento</a>
       </div>
     </div>
@@ -455,7 +455,7 @@
   </div>
 </section>
 
-<section id="inscricao">
+<section id="inscricao" hidden>
   <div class="wrap">
     <h2 class="display">Como se <em>inscrever</em></h2>
     <p class="intro">A inscrição custa <b data-cfg="valor"></b> e o valor é todo revertido para a mesa e a premiação.</p>
@@ -512,8 +512,8 @@
 <section id="inscritos">
   <div class="wrap">
     <h2 class="display">Inscritos <em>confirmados</em></h2>
-    <p class="intro">A lista é atualizada à medida que os pagamentos são confirmados.</p>
-    <p class="vagas" id="vagas-restantes"></p>
+    <p class="intro">Os 16 atletas do campeonato.</p>
+    <p class="vagas" id="vagas-restantes" hidden></p>
     <ul class="inscritos" id="lista-inscritos"><li><b>Em breve</b><span>Seja o primeiro a garantir a vaga!</span></li></ul>
   </div>
 </section>
