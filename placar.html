@@ -132,6 +132,38 @@
   #rede-txt.on { color: var(--green); }
   #rede-txt.off { color: #ff7b70; }
 
+  /* chaveamento animado (botão dos controles) */
+  .chaveamento { position: fixed; inset: 0; z-index: 16; background: radial-gradient(120% 90% at 50% 0%, #13306b, #071630 70%); display: grid; grid-template-rows: auto 1fr; padding: 4vh 4vw 5vh; }
+  .ch-titulo { text-align: center; font-size: 8vh; color: var(--white); animation: ch-cai .7s ease-out both; }
+  .ch-titulo small { display: block; font: 600 2.6vh/1.3 "Barlow", sans-serif; color: var(--muted); text-transform: none; font-style: normal; letter-spacing: .02em; margin-top: .6vh; }
+  .ch-titulo.pronto { color: var(--orange); }
+  .ch-area { position: relative; margin: 6.5vh 0 1vh; }
+  .ch-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ch-area path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ch-linha .8s ease-out forwards; stroke-linejoin: round; }
+  .ch-area path.vence { stroke: var(--green); stroke-width: 4; }
+  .ch-col { position: absolute; font: 800 italic 2.6vh/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--muted); letter-spacing: .08em; transform: translate(-50%, -100%); top: -.6vh; animation: ch-aparece .5s ease-out both; }
+  .ch-jogo { position: absolute; transform: translateY(-50%); background: rgba(11, 33, 71, .96); border: .3vh solid rgba(255, 255, 255, .14); border-radius: 1.6vh; overflow: hidden; animation: ch-entra .55s cubic-bezier(.2, 1.4, .4, 1) both; box-shadow: 0 1.5vh 4vh rgba(0, 0, 0, .35); }
+  .ch-jogo.final { border-color: var(--orange); box-shadow: 0 0 0 .3vh rgba(247, 153, 58, .35), 0 2vh 6vh rgba(0, 0, 0, .45); }
+  .ch-jogo .rot { display: block; padding: .8vh 1.4vw .3vh; font: 800 italic 2vh/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; }
+  .ch-jogo.final .rot { color: var(--orange); font-size: 2.6vh; }
+  .ch-lin { display: flex; align-items: center; gap: .9vw; padding: .55vh 1.2vw; border-top: .15vh solid rgba(255, 255, 255, .08); }
+  .ch-lin .foto { width: 4.6vh; height: 4.6vh; border-width: .35vh; flex: none; box-shadow: none; }
+  .ch-lin .foto .iniciais { font-size: 2.2vh; }
+  .ch-lin .nm { flex: 1; font: 700 2.6vh/1.1 "Barlow", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-lin .nm small { display: block; font-size: 1.7vh; color: var(--muted); font-weight: 600; }
+  .ch-lin .pt { font: 800 italic 3.6vh/1 "Barlow Condensed", sans-serif; min-width: 2.4vh; text-align: right; }
+  .ch-lin.perde { opacity: .42; }
+  .ch-lin.vence .nm, .ch-lin.vence .pt { color: var(--green); }
+  .ch-lin.vazio .nm { color: var(--muted); font-style: italic; font-weight: 600; }
+  .ch-lin.novo { animation: ch-nome .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+  .ch-lin.vence { animation: ch-brilho 1s ease-out both; }
+  @keyframes ch-cai { from { opacity: 0; transform: translateY(-3vh); } }
+  @keyframes ch-aparece { from { opacity: 0; } }
+  @keyframes ch-entra { from { opacity: 0; transform: translate(-3vw, -50%) scale(.92); } }
+  @keyframes ch-linha { to { stroke-dashoffset: 0; } }
+  @keyframes ch-nome { 0% { opacity: 0; transform: translateX(-2vw); background: rgba(61, 181, 84, .5); } 60% { background: rgba(61, 181, 84, .35); } 100% { background: transparent; } }
+  @keyframes ch-brilho { 0%, 40% { background: transparent; } 60% { background: rgba(61, 181, 84, .28); } 100% { background: transparent; } }
+
   /* ---------- controles ---------- */
   .engrenagem { position: fixed; right: 14px; bottom: 14px; z-index: 30; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .12); color: var(--white); padding: 8px 14px; font-weight: 700; opacity: 0; transition: opacity .3s; }
   body.mexeu .engrenagem, .engrenagem:focus-visible { opacity: 1; }
@@ -186,6 +218,7 @@
     <div class="sorteio-res display" id="sorteio-res"></div>
   </div>
 </div>
+<div class="chaveamento" id="chaveamento" hidden></div>
 <div class="crono" id="crono" hidden>
   <div class="crono-card">
     <div class="crono-tipo display" id="crono-tipo"></div>
@@ -218,6 +251,7 @@
     <button class="btn ghost" id="crono-aq" type="button">⏱ Aquecimento 1:00 (A)</button>
     <button class="btn ghost" id="crono-int" type="button">⏱ Intervalo 0:30 (I)</button>
     <button class="btn ghost" id="crono-parar" type="button">■ Parar cronômetro (P)</button>
+    <button class="btn" id="btn-chave" type="button">🏆 Mostrar chaveamento (C)</button>
   </div>
   <div class="ctl-linha">
     <button class="btn verde" id="proximo" type="button">Próximo jogo →</button>
@@ -236,7 +270,7 @@
     <span class="sep"></span>
     <button class="btn ghost" id="fechar" type="button">Ocultar controles (H)</button>
   </div>
-  <p class="dica"><span id="rede-txt">● Conectando ao placar online…</span><br>Atalhos: <kbd>←</kbd> ponto da esquerda · <kbd>→</kbd> ponto da direita · <kbd>Backspace</kbd> desfazer · <kbd>Enter</kbd> encerrar o jogo (fim de partida) · <kbd>S</kbd> inverter lados · <kbd>R</kbd> sortear quem saca · <kbd>F</kbd> tela cheia · <kbd>A</kbd> aquecimento · <kbd>I</kbd> intervalo · <kbd>P</kbd> parar cronômetro · <kbd>H</kbd> mostrar/ocultar controles. Para controlar de outra janela no mesmo computador, abra <b>placar.html?controle</b>: as duas ficam sincronizadas.</p>
+  <p class="dica"><span id="rede-txt">● Conectando ao placar online…</span><br>Atalhos: <kbd>←</kbd> ponto da esquerda · <kbd>→</kbd> ponto da direita · <kbd>Backspace</kbd> desfazer · <kbd>Enter</kbd> encerrar o jogo (fim de partida) · <kbd>S</kbd> inverter lados · <kbd>R</kbd> sortear quem saca · <kbd>F</kbd> tela cheia · <kbd>A</kbd> aquecimento · <kbd>I</kbd> intervalo · <kbd>P</kbd> parar cronômetro · <kbd>C</kbd> chaveamento · <kbd>H</kbd> mostrar/ocultar controles. Para controlar de outra janela no mesmo computador, abra <b>placar.html?controle</b>: as duas ficam sincronizadas.</p>
 </div>
 
 <script>
@@ -581,6 +615,68 @@ function tickSorteio() {
 }
 setInterval(tickSorteio, 40);
 
+/* ---------- chaveamento animado ---------- */
+// posições (em % da área): quartas à esquerda, semis no meio, final à direita
+const CH = { Q: { x: 1, w: 29, ys: [12, 37, 63, 88] }, S: { x: 37, w: 28, ys: [24.5, 75.5] }, F: { x: 71.5, w: 27.5, ys: [50] } };
+function linhaCh(id, p, r, k, novo) {
+  const x = p[k];
+  if (!x) return `<div class="ch-lin vazio${novo ? " novo" : ""}"><div class="foto"><span class="iniciais display">?</span></div><div class="nm">A definir</div></div>`;
+  const cls = r ? (r.venc === x ? " vence" : " perde") : (novo ? " novo" : "");
+  const pts = r ? `<div class="pt">${r.sets.filter(s => s[r.p.indexOf(x)] > s[1 - r.p.indexOf(x)]).length}</div>` : "";
+  return `<div class="ch-lin${cls}"><div class="foto" data-id="${x}"><span class="iniciais display">${esc(iniciais(x))}</span></div><div class="nm">${esc(nome(x))}<small>${esc(ATLETAS[x][1])}</small></div>${pts}</div>`;
+}
+function montarChaveamento() {
+  const el = $("chaveamento");
+  const quartasOk = ["Q1", "Q2", "Q3", "Q4"].every(q => resultados[q]);
+  const semisOk = ["S1", "S2"].every(q => resultados[q]);
+  const tit = semisOk ? "Final definida!" : quartasOk ? "Semifinais definidas!" : "Chaveamento";
+  const sub = semisOk ? "a grande decisão é na sexta, 04/12" : quartasOk ? "sexta, 04/12 · semifinais, disputa de 3º lugar e final" : "quartas de final · semifinais · final";
+  let html = `<div class="ch-titulo display${quartasOk ? " pronto" : ""}">${tit}<small>${esc(sub)}</small></div><div class="ch-area"><svg></svg>`;
+  const atraso = { Q: .3, S: 2.9, F: 3.9 };
+
+  [["Quartas de final", CH.Q, 0], ["Semifinais", CH.S, 2.6], ["Final", CH.F, 3.7]].forEach(([t, c, a]) => {
+    html += `<div class="ch-col" style="left:${c.x + c.w / 2}%;animation-delay:${a}s">${t}</div>`;
+  });
+  const card = (id, c, i, a, rot, novo, final) => {
+    const r = resultados[id], p = r ? r.p : jogadoresMM(id);
+    return `<div class="ch-jogo${final ? " final" : ""}" style="left:${c.x}%;width:${c.w}%;top:${c.ys[i]}%;animation-delay:${a}s"><span class="rot">${rot}</span>` +
+      [0, 1].map(k => linhaCh(id, p, r, k, novo)).join("") + `</div>`;
+  };
+  ["Q1", "Q2", "Q3", "Q4"].forEach((q, i) => { html += card(q, CH.Q, i, atraso.Q + i * .22, `Quartas ${i + 1}`, false); });
+  ["S1", "S2"].forEach((q, i) => { html += card(q, CH.S, i, atraso.S + i * .2, `Semifinal ${i + 1} · sex 04/12`, true); });
+  html += card("F", CH.F, 0, atraso.F, "🏆 Final · sex 04/12", true, true);
+  html += `</div>`;
+  el.innerHTML = html;
+  // os nomes novos das semis/final só "chegam" depois da linha; o atraso de cada linha segue o do seu cartão
+  el.querySelectorAll(".ch-jogo").forEach(j => { const a = parseFloat(j.style.animationDelay) || 0; j.querySelectorAll(".ch-lin.novo, .ch-lin.vence").forEach((l, n) => { l.style.animationDelay = (a + .35 + n * .15) + "s"; }); });
+  carregarFotos(el);
+  desenharLinhas();
+}
+function desenharLinhas() {
+  const area = $("chaveamento").querySelector(".ch-area"); if (!area) return;
+  const w = area.clientWidth, h = area.clientHeight, X = v => v * w / 100, Y = v => v * h / 100;
+  const svg = area.querySelector("svg"); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  let d = "";
+  const liga = (x1, y1, x2, y2, ok, atraso) => { const xm = (x1 + x2) / 2;
+    d += `<path pathLength="1" class="${ok ? "vence" : ""}" style="animation-delay:${atraso}s" d="M${X(x1)} ${Y(y1)} H${X(xm)} V${Y(y2)} H${X(x2)}"/>`; };
+  [["Q1", 0, 0], ["Q2", 1, 0], ["Q3", 2, 1], ["Q4", 3, 1]].forEach(([q, i, j], n) => liga(CH.Q.x + CH.Q.w, CH.Q.ys[i], CH.S.x, CH.S.ys[j], !!resultados[q], 2.1 + n * .12));
+  [["S1", 0], ["S2", 1]].forEach(([q, i], n) => liga(CH.S.x + CH.S.w, CH.S.ys[i], CH.F.x, CH.F.ys[0], !!resultados[q], 3.5 + n * .12));
+  svg.innerHTML = d;
+}
+addEventListener("resize", () => { if (st && st.chave) desenharLinhas(); });
+function alternarChaveamento() {
+  st.chave = st.chave ? null : { ini: Date.now() };
+  publicar();
+}
+function renderChaveamento() {
+  const el = $("chaveamento"), c = st.chave;
+  if (!c) { el.hidden = true; el.dataset.ini = ""; $("btn-chave").textContent = "🏆 Mostrar chaveamento (C)"; return; }
+  $("btn-chave").textContent = "✕ Fechar chaveamento (C)";
+  if (el.dataset.ini === String(c.ini)) return;
+  el.dataset.ini = String(c.ini); el.hidden = false; montarChaveamento();   // mostra antes, para medir a área das linhas
+  if (Date.now() - c.ini < 1500) tocar("rufar");          // rufar até as semis aparecerem; o prato cai junto
+}
+
 /* ---------- sincronização entre janelas ---------- */
 /* Placar online (Firebase): cada mudança vai para o banco e chega na hora em qualquer aparelho com o placar aberto.
    A versão (hora da mudança) decide quem é o mais novo; o localStorage segura o placar se a internet cair. */
@@ -688,6 +784,7 @@ function render() {
   $("placar-sets").innerHTML = f.melhorDe > 1 ? `${setsGanhos(L[0])} × ${setsGanhos(L[1])}<small>sets</small>` : `<span class="vs">×</span>`;
   $("historico").innerHTML = f.melhorDe > 1 ? st.sets.map((s, k) => `<li><span>${k + 1}º</span>${s[L[0]]} × ${s[L[1]]}</li>`).join("") : "";
   renderVitoria(L);
+  renderChaveamento();
   renderControles(j, L);
 }
 function renderVitoria(L) {
@@ -783,6 +880,7 @@ $("sel-fmt").onchange = e => mudar(() => { st.fmt = e.target.value; });
 $("desfazer").onclick = desfazer;
 // estes três botões fecham os controles para a animação aparecer inteira no telão
 $("sortear-saque").onclick = () => { mostrarControles(false); sortearSaque(); };
+$("btn-chave").onclick = () => { if (!st.chave) mostrarControles(false); alternarChaveamento(); };
 $("crono-aq").onclick = () => { mostrarControles(false); iniciarCrono("Aquecimento"); };
 $("crono-int").onclick = () => { mostrarControles(false); iniciarCrono("Intervalo"); };
 $("crono-parar").onclick = pararCrono;
@@ -837,6 +935,7 @@ addEventListener("keydown", e => {
   else if (k === "a") iniciarCrono("Aquecimento");
   else if (k === "i") iniciarCrono("Intervalo");
   else if (k === "p") pararCrono();
+  else if (k === "c" && !e.ctrlKey && !e.metaKey) alternarChaveamento();
 });
 let tMexeu; addEventListener("mousemove", () => { document.body.classList.add("mexeu"); clearTimeout(tMexeu); tMexeu = setTimeout(() => document.body.classList.remove("mexeu"), 2500); });
 
