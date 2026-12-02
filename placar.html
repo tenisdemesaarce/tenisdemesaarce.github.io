@@ -741,7 +741,7 @@ function preencherSelects() {
   JOGOS.forEach(j => {
     if (j.dia !== grupo) { html += (grupo ? "</optgroup>" : "") + `<optgroup label="${esc(j.dia)}">`; grupo = j.dia; }
     const pm = j.p[0] ? j.p : (resultados[j.id] ? resultados[j.id].p : jogadoresMM(j.id));
-    const quem = pm[0] && pm[1] ? `${primeiro(pm[0])} × ${primeiro(pm[1])}` : j.quem;
+    const quem = j.quem && !j.p[0] ? pm.map((x, i) => x ? primeiro(x) : j.quem.split(" × ")[i]).join(" × ") : `${primeiro(pm[0])} × ${primeiro(pm[1])}`;
     html += `<option value="${j.id}">${esc((j.num ? j.num + ". " : "") + quem + " — " + j.fase.replace("Fase de grupos · ", ""))}${resultados[j.id] ? " ✓" : ""}</option>`;
   });
   sj.innerHTML = html + "</optgroup>";
