@@ -216,7 +216,7 @@
   </div>
   <div class="ctl-linha">
     <button class="btn ghost" id="crono-aq" type="button">⏱ Aquecimento 1:00 (A)</button>
-    <button class="btn ghost" id="crono-int" type="button">⏱ Intervalo 1:00 (I)</button>
+    <button class="btn ghost" id="crono-int" type="button">⏱ Intervalo 0:30 (I)</button>
     <button class="btn ghost" id="crono-parar" type="button">■ Parar cronômetro (P)</button>
   </div>
   <div class="ctl-linha">
@@ -357,7 +357,7 @@ function ponto(i) {
         st.fim = { venc: i, ok: false };                  // fim de jogo: aguarda o "Encerrar jogo" para ir ao site
       } else {
         aviso = [`Set de ${primeiro(st.p[i])}!`, `${placar} · troca de lado`];
-        if (melhorDe > 1) st.crono = { tipo: "Intervalo", ini: Date.now(), dur: 60000 };   // mata-mata: intervalo de 1 min
+        if (melhorDe > 1) st.crono = { tipo: "Intervalo", ini: Date.now(), dur: 30000 };   // mata-mata: intervalo de 30 s
       }
     } else if (!st.trocou && st.sets.length === melhorDe - 1 && Math.max(a, b) === troca) {
       st.trocou = true; aviso = ["Troca de lado!", `${st.cur[0]} × ${st.cur[1]}`];   // set decisivo
@@ -396,6 +396,31 @@ function desfazer() {
   st = { ...anterior, hist: h };
   publicar();
 }
+/* mata-mata: jogadores vindos da classificação dos grupos e dos resultados anteriores */
+function classificaGrupo(g) {
+  const t = {}; GRUPOS[g].forEach(id => { t[id] = { id, V: 0, SG: 0, SP: 0, PF: 0, PC: 0 }; });
+  const jogos = JOGOS.filter(j => j.g === g); let feitos = 0;
+  jogos.forEach(j => {
+    const r = resultados[j.id]; if (!r) return; feitos++;
+    const [a, b] = r.p; if (!t[a] || !t[b]) return;
+    t[r.venc].V++;
+    r.sets.forEach(x => { t[a].PF += x[0]; t[a].PC += x[1]; t[b].PF += x[1]; t[b].PC += x[0]; if (x[0] > x[1]) { t[a].SG++; t[b].SP++; } else { t[b].SG++; t[a].SP++; } });
+  });
+  const lista = Object.values(t).sort((x, y) => y.V - x.V || (y.SG - y.SP) - (x.SG - x.SP) || (y.PF - y.PC) - (x.PF - x.PC) || GRUPOS[g].indexOf(x.id) - GRUPOS[g].indexOf(y.id));
+  for (let i = 0; i < lista.length - 1; i++) {                       // empate entre dois: confronto direto
+    if (lista.filter(o => o.V === lista[i].V).length === 2 && lista[i + 1].V === lista[i].V) {
+      const j = jogos.find(j => resultados[j.id] && resultados[j.id].p.includes(lista[i].id) && resultados[j.id].p.includes(lista[i + 1].id));
+      if (j && resultados[j.id].venc === lista[i + 1].id) [lista[i], lista[i + 1]] = [lista[i + 1], lista[i]];
+    }
+  }
+  return { lista, completo: feitos === jogos.length };
+}
+function jogadoresMM(id) {
+  const pos = (g, n) => { const c = classificaGrupo(g); return c.completo ? c.lista[n - 1].id : null; };
+  const venc = q => resultados[q] ? resultados[q].venc : null, perd = q => resultados[q] ? resultados[q].p.find(x => x !== resultados[q].venc) : null;
+  return ({ Q1: [pos("A", 1), pos("B", 2)], Q2: [pos("C", 1), pos("D", 2)], Q3: [pos("B", 1), pos("A", 2)], Q4: [pos("D", 1), pos("C", 2)],
+            S1: [venc("Q1"), venc("Q2")], S2: [venc("Q3"), venc("Q4")], T3: [perd("S1"), perd("S2")], F: [venc("S1"), venc("S2")] })[id] || [null, null];
+}
 function trocarJogo(id) {
   const j = jogoPorId(id);
   if (st.fim && !st.fim.ok) {
@@ -405,7 +430,9 @@ function trocarJogo(id) {
   const emAndamento = !st.fim && (st.sets.length || st.cur[0] || st.cur[1]);
   if (emAndamento && !confirm("O jogo atual ainda não terminou. Trocar de jogo mesmo assim? O placar dele será perdido.")) { render(); return; }
   st = novoEstado(j);
-  const r = resultados[j.id]; if (r && j.p[0] === null) st.p = [...r.p];
+  const r = resultados[j.id];
+  if (r && j.p[0] === null) st.p = [...r.p];
+  else if (!j.g) { const p = jogadoresMM(j.id); if (p[0] || p[1]) st.p = [...p]; }   // mata-mata: já entra com os classificados
   publicar();
 }
 function adiarJogo() {
@@ -465,7 +492,7 @@ function proximoJogo() {
 }
 
 /* ---------- cronômetro ---------- */
-function iniciarCrono(tipo) { st.crono = { tipo, ini: Date.now(), dur: 60000 }; publicar(); }
+function iniciarCrono(tipo) { st.crono = { tipo, ini: Date.now(), dur: tipo === "Intervalo" ? 30000 : 60000 }; publicar(); }
 function pararCrono() { if (st.crono) { st.crono = null; publicar(); } }
 const bipou = {};
 /* ---------- sons (desligados na janela ?controle, para não tocar duas vezes no mesmo computador) ---------- */
@@ -713,7 +740,8 @@ function preencherSelects() {
   const sj = $("sel-jogo"); let html = "", grupo = "";
   JOGOS.forEach(j => {
     if (j.dia !== grupo) { html += (grupo ? "</optgroup>" : "") + `<optgroup label="${esc(j.dia)}">`; grupo = j.dia; }
-    const quem = j.p[0] ? `${primeiro(j.p[0])} × ${primeiro(j.p[1])}` : j.quem;
+    const pm = j.p[0] ? j.p : (resultados[j.id] ? resultados[j.id].p : jogadoresMM(j.id));
+    const quem = pm[0] && pm[1] ? `${primeiro(pm[0])} × ${primeiro(pm[1])}` : j.quem;
     html += `<option value="${j.id}">${esc((j.num ? j.num + ". " : "") + quem + " — " + j.fase.replace("Fase de grupos · ", ""))}${resultados[j.id] ? " ✓" : ""}</option>`;
   });
   sj.innerHTML = html + "</optgroup>";
