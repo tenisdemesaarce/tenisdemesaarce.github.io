@@ -231,7 +231,7 @@ function efeitoVitoria() {
   ajustarFx(); parts = []; neve = []; const w = fx.clientWidth, h = fx.clientHeight;
   fimFogos = performance.now() + 4500; proxFogo = 0;
   for (let i = 0; i < 6; i++) setTimeout(() => fogo(w * (.2 + Math.random() * .6), h * (.15 + Math.random() * .35)), i * 260);
-  for (let i = 0; i < 46; i++) neve.push({ x: Math.random() * w, y: -Math.random() * h, v: .6 + Math.random() * 1.6, d: Math.random() * 6, s: 14 + Math.random() * 16,
+  for (let i = 0; i < 46; i++) neve.push({ x: Math.random() * w, y: Math.random() * h * .9 - h * .25, v: .8 + Math.random() * 1.8, d: Math.random() * 6, s: 14 + Math.random() * 16,
     c: Math.random() < .55 ? "❄" : "★", cor: Math.random() < .5 ? "#ffffff" : "#f2bd6b" });
   if (!rodando) { rodando = true; requestAnimationFrame(quadroFx); }
 }
