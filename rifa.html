@@ -100,6 +100,7 @@
   <h2 class="serif">Configurar a rifa</h2>
   <p>Clique nos números para marcar os <b>vendidos</b>. Só os vendidos participam do sorteio. Tudo fica salvo neste navegador.</p>
   <div class="linha-btn">
+    <button class="btn ghost" id="oficial" type="button">↺ Usar a lista oficial</button>
     <button class="btn ghost" id="todos" type="button">Marcar todos</button>
     <button class="btn ghost" id="nenhum" type="button">Desmarcar todos</button>
     <label style="margin:0">Preço do número (R$): <input id="preco" type="number" min="0" step="1" style="width:90px"></label>
@@ -116,8 +117,39 @@
 
 <script>
 const TOTAL = 40, CHAVE = "rifa-uisque-natal-sem-fome";
+// lista de números vendidos enviada pela organização (aceita "01 e 14 - Nome" ou "11, 21 e 31 - Nome")
+const LISTA_OFICIAL = `01 e 14 - Franco
+02 e 04 - Hélio
+05 - Paulo
+07 e 38 - Davi
+08 - Ribamar
+09 - André
+10 - Samuel
+11, 21 e 31 - Zé Roberto
+12 - Bruna
+13 - Rejeane
+15 - Marco
+16 e 20 - Gustavo
+17 - André
+18 e 19 - Diego
+22 - Tamires
+24 e 25 - Deleon
+26 - Ana
+27 - Marcelo
+30 - Matheus
+33 - Livia
+35 - Raquel
+37 - Veluma
+40 - Wellington`;
+function lerLista(txt) {
+  const vend = [], linhas = [];
+  txt.split(/\n/).forEach(l => { const m = l.match(/^\s*([\d\s,e]+?)\s*[-–:]\s*(.+)$/); if (!m) return;
+    (m[1].match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= TOTAL).forEach(n => { if (!vend.includes(n)) vend.push(n); linhas.push(String(n).padStart(2, "0") + " - " + m[2].trim()); }); });
+  return { vendidos: vend.sort((a, b) => a - b), nomes: linhas.sort().join("\n") };
+}
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; } };
 const st = Object.assign({ vendidos: [], nomes: "", preco: 10, sorteados: [] }, ler() || {});
+if (!st.vendidos.length) Object.assign(st, lerLista(LISTA_OFICIAL));   // já abre com a lista oficial marcada
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch {} };
 const $ = id => document.getElementById(id);
 const dois = n => String(n).padStart(2, "0");
@@ -188,6 +220,7 @@ function revelar(n) {
 
 /* controles */
 $("sortear").onclick = sortear;
+$("oficial").onclick = () => { if (confirm("Substituir os números e nomes marcados pela lista oficial?")) { Object.assign(st, lerLista(LISTA_OFICIAL)); salvar(); $("nomes").value = st.nomes; desenhar(); } };
 $("todos").onclick = () => { st.vendidos = Array.from({ length: TOTAL }, (_, i) => i + 1); salvar(); desenhar(); };
 $("nenhum").onclick = () => { if (confirm("Desmarcar todos os números vendidos?")) { st.vendidos = []; salvar(); desenhar(); } };
 $("preco").oninput = e => { st.preco = +e.target.value || 0; salvar(); desenhar(); };
@@ -209,6 +242,7 @@ let tm; addEventListener("mousemove", () => { document.body.classList.add("mexeu
 desenhar();
 if (st.sorteados.length) { const n = st.sorteados.at(-1); $("bola-num").textContent = dois(n); $("bola").className = "bola final"; const el = $("n" + n); if (el) { el.classList.remove("saiu"); el.classList.add("ganhou"); } const nm = nomeDe(n); $("ganhador").innerHTML = nm ? `${nm}<small>número ${dois(n)}</small>` : `Número ${dois(n)}`; }
 if (!st.vendidos.length) painel(true);
+salvar();
 </script>
 </body>
 </html>
