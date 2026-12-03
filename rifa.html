@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteio da Rifa – Natal Sem Fome</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Sorteio da rifa para o telão (16:9). Controles: tecla H. Sortear: botão ou barra de espaço. */
+  :root { --fundo: #2a170d; --fundo2: #3d2415; --cartao: #4a2d1b; --caramelo: #e3a24f; --caramelo2: #f2bd6b; --creme: #f6ead8; --apagado: #b99a7c; --verde: #4fdc8f; --linha: rgba(246, 234, 216, .14); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: radial-gradient(110% 90% at 50% 0%, var(--fundo2), var(--fundo) 70%); color: var(--creme); font: 400 17px/1.4 "Barlow", system-ui, sans-serif; overflow: hidden; }
+  .serif { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+  button { font: inherit; cursor: pointer; }
+
+  .tela { height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; gap: 3vw; padding: 4vh 4vw; }
+  .esq { display: flex; flex-direction: column; gap: 2.2vh; min-height: 0; }
+  .selo { align-self: flex-start; background: var(--caramelo); color: var(--fundo); font-weight: 800; padding: .7vh 1.4vw; border-radius: 999px; font-size: 2vh; letter-spacing: .02em; }
+  .titulo { font-size: 10vh; line-height: .95; margin: 0; }
+  .premio { font-size: 2.8vh; color: var(--apagado); margin: 0; }
+  .premio b { color: var(--creme); }
+  .info { display: flex; gap: 1vw; }
+  .info div { flex: 1; background: var(--cartao); border-radius: 1.6vh; padding: 1.4vh 1.2vw; }
+  .info small { display: block; color: var(--apagado); font-size: 1.8vh; }
+  .info strong { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 3.6vh; }
+  .grade { display: grid; grid-template-columns: repeat(10, 1fr); gap: .8vh .6vw; margin-top: auto; }
+  .num { aspect-ratio: 1.6; display: grid; place-items: center; border: .25vh dashed rgba(246, 234, 216, .25); border-radius: .9vh; font: 400 2.8vh/1 "DM Serif Display", serif; color: rgba(246, 234, 216, .35); transition: background .08s, transform .08s, color .08s; }
+  .num.vendido { border-style: solid; border-color: rgba(227, 162, 79, .6); color: var(--creme); background: rgba(227, 162, 79, .12); }
+  .num.foco { background: var(--caramelo); color: var(--fundo); transform: scale(1.18); border-color: var(--caramelo2); box-shadow: 0 0 2.4vh rgba(242, 189, 107, .8); }
+  .num.ganhou { background: var(--verde); color: #0d2a1a; border-color: var(--verde); transform: scale(1.25); box-shadow: 0 0 3vh rgba(79, 220, 143, .9); }
+  .num.saiu { text-decoration: line-through; opacity: .45; }
+  .legenda { font-size: 1.8vh; color: var(--apagado); display: flex; justify-content: space-between; }
+
+  .dir { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center; background: rgba(0, 0, 0, .18); border: .25vh solid var(--linha); border-radius: 3vh; position: relative; overflow: hidden; }
+  .rotulo { font-size: 2.6vh; color: var(--apagado); letter-spacing: .3em; text-transform: uppercase; font-weight: 700; }
+  .bola { width: 34vh; height: 34vh; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fff6e6, var(--caramelo2) 45%, var(--caramelo) 75%, #b4762e); color: var(--fundo); box-shadow: 0 3vh 8vh rgba(0, 0, 0, .45), inset 0 -2vh 4vh rgba(0, 0, 0, .25); }
+  .bola span { font: 400 17vh/1 "DM Serif Display", serif; }
+  .bola.girando { animation: treme .12s infinite; }
+  .bola.final { animation: pula .7s cubic-bezier(.2, 1.6, .4, 1); background: radial-gradient(circle at 35% 30%, #eafff3, #8df0b8 45%, var(--verde) 75%, #22a35f); }
+  @keyframes treme { 50% { transform: rotate(4deg) scale(1.02); } }
+  @keyframes pula { from { transform: scale(.4); } }
+  .ganhador { font-size: 5vh; min-height: 1.2em; }
+  .ganhador small { display: block; font: 600 2.4vh/1.3 "Barlow", sans-serif; color: var(--apagado); }
+  .btn { border: 0; border-radius: 999px; padding: 1.6vh 3vw; font-weight: 800; font-size: 2.8vh; background: var(--caramelo); color: var(--fundo); box-shadow: 0 1vh 3vh rgba(0, 0, 0, .3); }
+  .btn:hover { background: var(--caramelo2); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 .25vh var(--linha); font-size: 2vh; padding: 1vh 1.6vw; }
+  .dica { font-size: 1.7vh; color: var(--apagado); }
+  .historico { font-size: 1.9vh; color: var(--apagado); }
+  .confete { position: absolute; top: -4vh; width: 1.2vh; height: 2.4vh; animation: cai linear infinite; }
+  @keyframes cai { to { transform: translateY(110vh) rotate(720deg); } }
+  .causa { position: absolute; bottom: 2vh; font-size: 1.8vh; color: var(--apagado); }
+  .causa b { color: var(--caramelo2); }
+
+  /* painel de configuração */
+  .painel { position: fixed; inset: 0; background: rgba(20, 10, 5, .94); z-index: 20; overflow: auto; padding: 4vh 4vw; }
+  .painel h2 { margin: 0 0 1vh; font-size: 4vh; }
+  .painel p { color: var(--apagado); margin: 0 0 2vh; }
+  .painel .grade { margin: 2vh 0; max-width: 900px; }
+  .painel .num { cursor: pointer; font-size: 2.4vh; }
+  .linha-btn { display: flex; flex-wrap: wrap; gap: 1vw; align-items: center; margin: 1.5vh 0; }
+  .painel textarea { width: min(900px, 100%); min-height: 18vh; background: #1d0f07; color: var(--creme); border: 1px solid var(--linha); border-radius: 1vh; padding: 1.2vh 1vw; font: 400 2vh/1.5 "Barlow", sans-serif; }
+  .painel label { display: block; font-weight: 700; margin-top: 2vh; }
+  .engrenagem { position: fixed; right: 14px; bottom: 14px; z-index: 10; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--creme); padding: 8px 14px; font-weight: 700; opacity: 0; transition: opacity .3s; }
+  body.mexeu .engrenagem { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="tela">
+  <section class="esq">
+    <span class="selo">Em prol da campanha Natal Sem Fome 🎄</span>
+    <h1 class="titulo serif">Rifa do Uísque</h1>
+    <p class="premio">Prêmio: <b>Johnnie Walker Gold Label Reserve</b></p>
+    <div class="info">
+      <div><small>Números vendidos</small><strong id="qtd-vendidos">0</strong></div>
+      <div><small>Arrecadado</small><strong id="arrecadado">R$ 0</strong></div>
+      <div><small>Sorteio</small><strong>03/12</strong></div>
+    </div>
+    <div class="grade" id="grade"></div>
+    <div class="legenda"><span>Números em destaque: vendidos e participando do sorteio</span><span>Sorteio com gerador aleatório seguro do navegador</span></div>
+  </section>
+  <section class="dir" id="palco">
+    <div class="rotulo" id="rotulo">Número sorteado</div>
+    <div class="bola" id="bola"><span id="bola-num">?</span></div>
+    <div class="ganhador serif" id="ganhador"></div>
+    <button class="btn" id="sortear" type="button">🎲 Sortear (espaço)</button>
+    <div class="historico" id="historico"></div>
+    <div class="causa">Toda a arrecadação vai para a compra de brinquedos da campanha <b>Natal Sem Fome</b></div>
+  </section>
+</div>
+
+<button class="engrenagem" id="engrenagem" type="button">⚙ Configurar (H)</button>
+<div class="painel" id="painel" hidden>
+  <h2 class="serif">Configurar a rifa</h2>
+  <p>Clique nos números para marcar os <b>vendidos</b>. Só os vendidos participam do sorteio. Tudo fica salvo neste navegador.</p>
+  <div class="linha-btn">
+    <button class="btn ghost" id="todos" type="button">Marcar todos</button>
+    <button class="btn ghost" id="nenhum" type="button">Desmarcar todos</button>
+    <label style="margin:0">Preço do número (R$): <input id="preco" type="number" min="0" step="1" style="width:90px"></label>
+  </div>
+  <div class="grade" id="grade-cfg"></div>
+  <label for="nomes">Nomes dos compradores (opcional): um por linha, no formato <i>número - nome</i></label>
+  <textarea id="nomes" placeholder="01 - Matheus&#10;02 - Joana&#10;10 - Davi"></textarea>
+  <div class="linha-btn">
+    <button class="btn" id="fechar" type="button">Pronto (H)</button>
+    <button class="btn ghost" id="zerar-sorteio" type="button">Zerar sorteios feitos</button>
+    <span class="dica">Atalhos: espaço sorteia · H abre/fecha esta tela · F tela cheia</span>
+  </div>
+</div>
+
+<script>
+const TOTAL = 40, CHAVE = "rifa-uisque-natal-sem-fome";
+const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; } };
+const st = Object.assign({ vendidos: [], nomes: "", preco: 10, sorteados: [] }, ler() || {});
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch {} };
+const $ = id => document.getElementById(id);
+const dois = n => String(n).padStart(2, "0");
+const nomeDe = n => { const m = st.nomes.split(/\n/).map(l => l.match(/^\s*(\d{1,2})\s*[-–:]\s*(.+)$/)).find(x => x && +x[1] === n); return m ? m[2].trim() : ""; };
+
+function desenhar() {
+  const g = $("grade"), gc = $("grade-cfg"); g.innerHTML = ""; gc.innerHTML = "";
+  for (let n = 1; n <= TOTAL; n++) {
+    const v = st.vendidos.includes(n), saiu = st.sorteados.includes(n);
+    const a = document.createElement("div"); a.className = "num" + (v ? " vendido" : "") + (saiu ? " saiu" : ""); a.id = "n" + n; a.textContent = dois(n); g.append(a);
+    const b = document.createElement("div"); b.className = "num" + (v ? " vendido" : ""); b.textContent = dois(n);
+    b.onclick = () => { st.vendidos = v ? st.vendidos.filter(x => x !== n) : [...st.vendidos, n].sort((x, y) => x - y); salvar(); desenhar(); };
+    gc.append(b);
+  }
+  $("qtd-vendidos").textContent = st.vendidos.length;
+  $("arrecadado").textContent = "R$ " + (st.vendidos.length * (+st.preco || 0)).toLocaleString("pt-BR");
+  $("preco").value = st.preco; if (document.activeElement !== $("nomes")) $("nomes").value = st.nomes;
+  const disp = st.vendidos.filter(n => !st.sorteados.includes(n));
+  $("sortear").disabled = !disp.length || girando;
+  $("sortear").textContent = st.sorteados.length ? "🎲 Sortear de novo (espaço)" : "🎲 Sortear (espaço)";
+  $("historico").textContent = !st.vendidos.length ? "Marque os números vendidos em Configurar (tecla H)." :
+    st.sorteados.length > 1 ? "Já sorteados: " + st.sorteados.map(dois).join(", ") : "";
+}
+
+/* sons (reaproveita os do placar) */
+const somRufar = new Audio("sons/rufar.mp3?v=4"), somVitoria = new Audio("sons/vitoria.mp3?v=4");
+const tocar = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch {} };
+
+let girando = false;
+function sortear() {
+  const disp = st.vendidos.filter(n => !st.sorteados.includes(n));
+  if (!disp.length || girando) return;
+  girando = true; desenhar();
+  const alvo = disp[crypto.getRandomValues(new Uint32Array(1))[0] % disp.length];   // sorteio justo entre os vendidos
+  document.querySelectorAll(".confete").forEach(c => c.remove());
+  $("ganhador").innerHTML = ""; $("rotulo").textContent = "Sorteando…";
+  const bola = $("bola"); bola.className = "bola girando";
+  tocar(somRufar);
+  // a roleta passa pelos números vendidos e desacelera até parar no sorteado (cerca de 3 s, junto com o rufar)
+  const passos = []; let d = 55, t = 0; while (t < 2900) { passos.push(t += d); d *= 1.09; }
+  let atual = disp[Math.floor(Math.random() * disp.length)];
+  passos.forEach((ms, i) => setTimeout(() => {
+    const ultimo = i === passos.length - 1;
+    let n = ultimo ? alvo : disp[Math.floor(Math.random() * disp.length)];
+    if (!ultimo && disp.length > 1) while (n === atual) n = disp[Math.floor(Math.random() * disp.length)];
+    atual = n;
+    document.querySelectorAll(".num.foco").forEach(x => x.classList.remove("foco"));
+    const el = $("n" + n); if (el) el.classList.add("foco");
+    $("bola-num").textContent = dois(n);
+    if (ultimo) setTimeout(() => revelar(alvo), 120);
+  }, ms));
+}
+function revelar(n) {
+  girando = false;
+  st.sorteados.push(n); salvar();
+  const bola = $("bola"); bola.className = "bola final";
+  $("rotulo").textContent = "Número sorteado";
+  document.querySelectorAll(".num.foco").forEach(x => x.classList.remove("foco"));
+  desenhar();
+  const el = $("n" + n); if (el) { el.classList.remove("saiu"); el.classList.add("ganhou"); }
+  const nm = nomeDe(n);
+  $("ganhador").innerHTML = nm ? `${nm}<small>parabéns! o uísque é seu 🥃</small>` : `Número ${dois(n)}<small>confira quem comprou este número</small>`;
+  tocar(somVitoria);
+  const cores = ["#e3a24f", "#4fdc8f", "#f6ead8", "#f2bd6b", "#d9534f"];
+  $("palco").insertAdjacentHTML("beforeend", Array.from({ length: 70 }, (_, k) =>
+    `<i class="confete" style="left:${Math.random() * 100}%;background:${cores[k % 5]};animation-duration:${2.4 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></i>`).join(""));
+}
+
+/* controles */
+$("sortear").onclick = sortear;
+$("todos").onclick = () => { st.vendidos = Array.from({ length: TOTAL }, (_, i) => i + 1); salvar(); desenhar(); };
+$("nenhum").onclick = () => { if (confirm("Desmarcar todos os números vendidos?")) { st.vendidos = []; salvar(); desenhar(); } };
+$("preco").oninput = e => { st.preco = +e.target.value || 0; salvar(); desenhar(); };
+$("nomes").oninput = e => { st.nomes = e.target.value; salvar(); };
+$("zerar-sorteio").onclick = () => { if (confirm("Apagar os números já sorteados e começar de novo?")) { st.sorteados = []; salvar(); $("bola-num").textContent = "?"; $("bola").className = "bola"; $("ganhador").innerHTML = ""; document.querySelectorAll(".confete").forEach(c => c.remove()); desenhar(); } };
+const painel = v => { $("painel").hidden = !v; if (!v) desenhar(); };
+$("fechar").onclick = () => painel(false);
+$("engrenagem").onclick = () => painel(true);
+addEventListener("keydown", e => {
+  if (e.target.closest?.("input, textarea")) return;
+  const k = e.key.toLowerCase();
+  if (e.key === " ") { e.preventDefault(); if ($("painel").hidden) sortear(); }
+  else if (k === "h") painel($("painel").hidden);
+  else if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+});
+addEventListener("keyup", e => { if (e.key === " ") e.preventDefault(); });
+let tm; addEventListener("mousemove", () => { document.body.classList.add("mexeu"); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove("mexeu"), 2500); });
+
+desenhar();
+if (st.sorteados.length) { const n = st.sorteados.at(-1); $("bola-num").textContent = dois(n); $("bola").className = "bola final"; const el = $("n" + n); if (el) { el.classList.remove("saiu"); el.classList.add("ganhou"); } const nm = nomeDe(n); $("ganhador").innerHTML = nm ? `${nm}<small>número ${dois(n)}</small>` : `Número ${dois(n)}`; }
+if (!st.vendidos.length) painel(true);
+</script>
+</body>
+</html>
