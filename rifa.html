@@ -53,7 +53,7 @@
   .btn.ghost { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 .25vh var(--linha); font-size: 2vh; padding: 1vh 1.6vw; }
   .dica { font-size: 1.7vh; color: var(--apagado); }
   .historico { font-size: 1.9vh; color: var(--apagado); }
-  .confete { position: absolute; top: -4vh; width: 1.2vh; height: 2.4vh; animation: cai linear infinite; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   @keyframes cai { to { transform: translateY(110vh) rotate(720deg); } }
   .causa { position: absolute; bottom: 2vh; font-size: 1.8vh; color: var(--apagado); }
   .causa b { color: var(--caramelo2); }
@@ -91,6 +91,7 @@
     <div class="ganhador serif" id="ganhador"></div>
     <button class="btn" id="sortear" type="button">🎲 Sortear (espaço)</button>
     <div class="historico" id="historico"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
     <div class="causa">Toda a arrecadação vai para a compra de brinquedos da campanha <b>Natal Sem Fome</b></div>
   </section>
 </div>
@@ -175,7 +176,7 @@ function desenhar() {
 }
 
 /* sons (reaproveita os do placar) */
-const somRufar = new Audio("sons/sorteio_rifa.mp3?v=1"), somVitoria = new Audio("sons/vitoria.mp3?v=4");
+const somRufar = new Audio("sons/sorteio_rifa.mp3?v=1"), somVitoria = new Audio("sons/vitoria_rifa.mp3?v=1");
 const tocar = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch {} };
 
 let girando = false;
@@ -184,7 +185,7 @@ function sortear() {
   if (!disp.length || girando) return;
   girando = true; desenhar();
   const alvo = disp[crypto.getRandomValues(new Uint32Array(1))[0] % disp.length];   // sorteio justo entre os vendidos
-  document.querySelectorAll(".confete").forEach(c => c.remove());
+  pararEfeito();
   $("ganhador").innerHTML = ""; $("rotulo").textContent = "Sorteando…";
   const bola = $("bola"); bola.className = "bola girando";
   tocar(somRufar);
@@ -213,10 +214,48 @@ function revelar(n) {
   const nm = nomeDe(n);
   $("ganhador").innerHTML = nm ? `${nm}<small>parabéns! o uísque é seu 🥃</small>` : `Número ${dois(n)}<small>confira quem comprou este número</small>`;
   setTimeout(() => tocar(somVitoria), 900);   // deixa o sino do fim soar antes da fanfarra
-  const cores = ["#e3a24f", "#4fdc8f", "#f6ead8", "#f2bd6b", "#d9534f"];
-  $("palco").insertAdjacentHTML("beforeend", Array.from({ length: 70 }, (_, k) =>
-    `<i class="confete" style="left:${Math.random() * 100}%;background:${cores[k % 5]};animation-duration:${2.4 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></i>`).join(""));
+  efeitoVitoria();
 }
+
+/* efeito de vitória: fogos de artifício saindo do palco e chuva de estrelas e flocos de neve (clima de Natal) */
+const fx = $("fx"), cx = fx.getContext("2d");
+let parts = [], neve = [], rodando = false, fimFogos = 0, proxFogo = 0;
+const CORES = ["#f2bd6b", "#e3a24f", "#4fdc8f", "#ff5a5a", "#ffffff", "#ffd86b"];
+function ajustarFx() { const r = fx.getBoundingClientRect(); fx.width = r.width * devicePixelRatio; fx.height = r.height * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+function fogo(x, y) {
+  const cor = CORES[Math.floor(Math.random() * CORES.length)], n = 70 + Math.random() * 40;
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5.5;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor: Math.random() < .2 ? "#fff" : cor, r: 1.6 + Math.random() * 2.2 }); }
+}
+function efeitoVitoria() {
+  ajustarFx(); parts = []; neve = []; const w = fx.clientWidth, h = fx.clientHeight;
+  fimFogos = performance.now() + 4500; proxFogo = 0;
+  for (let i = 0; i < 6; i++) setTimeout(() => fogo(w * (.2 + Math.random() * .6), h * (.15 + Math.random() * .35)), i * 260);
+  for (let i = 0; i < 46; i++) neve.push({ x: Math.random() * w, y: -Math.random() * h, v: .6 + Math.random() * 1.6, d: Math.random() * 6, s: 14 + Math.random() * 16,
+    c: Math.random() < .55 ? "❄" : "★", cor: Math.random() < .5 ? "#ffffff" : "#f2bd6b" });
+  if (!rodando) { rodando = true; requestAnimationFrame(quadroFx); }
+}
+function pararEfeito() { rodando = false; parts = []; neve = []; cx.clearRect(0, 0, fx.width, fx.height); }
+function quadroFx(agora) {
+  if (!rodando) return;
+  const w = fx.clientWidth, h = fx.clientHeight;
+  cx.clearRect(0, 0, w, h);
+  if (agora < fimFogos && agora > proxFogo) { fogo(w * (.12 + Math.random() * .76), h * (.1 + Math.random() * .4)); proxFogo = agora + 380 + Math.random() * 380; }
+  cx.globalCompositeOperation = "lighter";
+  parts = parts.filter(p => p.vida > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .07; p.vx *= .985; p.vy *= .985; p.vida -= .011;
+    cx.globalAlpha = Math.max(0, p.vida); cx.fillStyle = p.cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+  }
+  cx.globalCompositeOperation = "source-over";
+  for (const f of neve) {                                     // estrelas e flocos caindo devagar, sem parar
+    f.y += f.v; f.d += .02; if (f.y > h + 20) { f.y = -20; f.x = Math.random() * w; }
+    cx.globalAlpha = .85; cx.fillStyle = f.cor; cx.font = `${f.s}px serif`; cx.fillText(f.c, f.x + Math.sin(f.d) * 12, f.y);
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(quadroFx);
+}
+addEventListener("resize", () => { if (rodando) ajustarFx(); });
 
 /* controles */
 $("sortear").onclick = sortear;
@@ -225,7 +264,7 @@ $("todos").onclick = () => { st.vendidos = Array.from({ length: TOTAL }, (_, i) 
 $("nenhum").onclick = () => { if (confirm("Desmarcar todos os números vendidos?")) { st.vendidos = []; salvar(); desenhar(); } };
 $("preco").oninput = e => { st.preco = +e.target.value || 0; salvar(); desenhar(); };
 $("nomes").oninput = e => { st.nomes = e.target.value; salvar(); };
-$("zerar-sorteio").onclick = () => { if (confirm("Apagar os números já sorteados e começar de novo?")) { st.sorteados = []; salvar(); $("bola-num").textContent = "?"; $("bola").className = "bola"; $("ganhador").innerHTML = ""; document.querySelectorAll(".confete").forEach(c => c.remove()); desenhar(); } };
+$("zerar-sorteio").onclick = () => { if (confirm("Apagar os números já sorteados e começar de novo?")) { st.sorteados = []; salvar(); $("bola-num").textContent = "?"; $("bola").className = "bola"; $("ganhador").innerHTML = ""; pararEfeito(); desenhar(); } };
 const painel = v => { $("painel").hidden = !v; if (!v) desenhar(); };
 $("fechar").onclick = () => painel(false);
 $("engrenagem").onclick = () => painel(true);
