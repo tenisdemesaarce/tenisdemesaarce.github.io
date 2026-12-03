@@ -175,7 +175,7 @@ function desenhar() {
 }
 
 /* sons (reaproveita os do placar) */
-const somRufar = new Audio("sons/rufar.mp3?v=4"), somVitoria = new Audio("sons/vitoria.mp3?v=4");
+const somRufar = new Audio("sons/sorteio_rifa.mp3?v=1"), somVitoria = new Audio("sons/vitoria.mp3?v=4");
 const tocar = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch {} };
 
 let girando = false;
@@ -188,8 +188,8 @@ function sortear() {
   $("ganhador").innerHTML = ""; $("rotulo").textContent = "Sorteando…";
   const bola = $("bola"); bola.className = "bola girando";
   tocar(somRufar);
-  // a roleta passa pelos números vendidos e desacelera até parar no sorteado (cerca de 3 s, junto com o rufar)
-  const passos = []; let d = 55, t = 0; while (t < 2900) { passos.push(t += d); d *= 1.09; }
+  // a roleta passa pelos números vendidos e desacelera até parar no sorteado (cerca de 7,5 s, no ritmo dos "tics" do som)
+  const passos = []; let d = 55, t = 0; while (t < 7500) { passos.push(t += d); d *= 1.06; }
   let atual = disp[Math.floor(Math.random() * disp.length)];
   passos.forEach((ms, i) => setTimeout(() => {
     const ultimo = i === passos.length - 1;
@@ -212,7 +212,7 @@ function revelar(n) {
   const el = $("n" + n); if (el) { el.classList.remove("saiu"); el.classList.add("ganhou"); }
   const nm = nomeDe(n);
   $("ganhador").innerHTML = nm ? `${nm}<small>parabéns! o uísque é seu 🥃</small>` : `Número ${dois(n)}<small>confira quem comprou este número</small>`;
-  tocar(somVitoria);
+  setTimeout(() => tocar(somVitoria), 900);   // deixa o sino do fim soar antes da fanfarra
   const cores = ["#e3a24f", "#4fdc8f", "#f6ead8", "#f2bd6b", "#d9534f"];
   $("palco").insertAdjacentHTML("beforeend", Array.from({ length: 70 }, (_, k) =>
     `<i class="confete" style="left:${Math.random() * 100}%;background:${cores[k % 5]};animation-duration:${2.4 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></i>`).join(""));
