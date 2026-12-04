@@ -149,6 +149,16 @@
   .geral li span b { display: block; }
   .geral li span small { color: var(--muted); }
   .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }
+  .historico { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0 30px; }
+  .historico .card { padding: 22px 24px; }
+  .historico .ed { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 12px; }
+  .historico .ed strong { font: 800 italic 34px/1 "Barlow Condensed", sans-serif; color: var(--gold); }
+  .historico .ed span { color: var(--muted); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; }
+  .historico ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .historico li { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+  .historico li i { font-style: normal; font-size: 22px; width: 28px; text-align: center; }
+  .historico li small { color: var(--muted); }
+  .historico .atual { border-color: rgba(255, 200, 61, .55); }
   #edicao-2027 { background: linear-gradient(180deg, transparent, rgba(61, 181, 84, .10)); }
   #edicao-2027 .card .num { font-size: 34px; }
   @media (max-width: 760px) {
@@ -341,7 +351,7 @@
   .dia li.aovivo .res { color: #ff7b70; }
   .tag-vivo { display: inline-block; background: #e8544a; color: #fff; font: 800 italic 13px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 4px 7px 3px; border-radius: 5px; margin-right: 6px; animation: piscar 1.2s infinite; vertical-align: 1px; }
   @keyframes piscar { 50% { opacity: .5; } }
-  #grupos, #resultados, #classificacao { scroll-margin-top: 96px; }
+  #grupos, #resultados, #classificacao, #historico { scroll-margin-top: 96px; }
   #inscricao, #vagas-restantes { display: none !important; }   /* inscrições encerradas: seção fora do site */
   .aovivo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(232, 84, 74, .1); border: 1px solid rgba(232, 84, 74, .55); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 24px; font-size: 18px; }
   .aovivo-banner .tag-vivo { font-size: 16px; }
@@ -528,6 +538,26 @@
       <li><span class="pos">15º</span><span><b>André Pereira</b><small>GAF · 4º do Grupo B</small></span></li>
       <li><span class="pos">16º</span><span><b>Lívia Menescal</b><small>GAF · 4º do Grupo A</small></span></li>
     </ol>
+    <h3 class="display sub-titulo" id="historico">Histórico de campeões</h3>
+    <p class="sub-intro">Os pódios de todas as edições do Campeonato de Tênis de Mesa da ARCE.</p>
+    <div class="historico">
+      <div class="card atual">
+        <div class="ed"><strong>2026</strong><span>2ª edição</span></div>
+        <ol>
+          <li><i>🏆</i><b>Davi Garcia</b><small>CTR</small></li>
+          <li><i>🥈</i>Tamires Dias<small>CTR</small></li>
+          <li><i>🥉</i>William Ferreira<small>CEE</small></li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="ed"><strong>2025</strong><span>1ª edição</span></div>
+        <ol>
+          <li><i>🏆</i><b>William</b></li>
+          <li><i>🥈</i>Kauan</li>
+          <li><i>🥉</i>Ana Clara</li>
+        </ol>
+      </div>
+    </div>
     <div class="cta-linha">
       <a class="btn" href="#resultados">Ver todos os jogos e resultados</a>
       <a class="btn ghost" href="campeao.jpg" download>Baixar card do campeão</a>
