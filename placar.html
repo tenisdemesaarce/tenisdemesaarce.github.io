@@ -603,7 +603,7 @@ function proximoJogo() {
 }
 
 /* ---------- cronômetro ---------- */
-function iniciarCrono(tipo) { st.crono = { tipo, ini: Date.now(), dur: tipo === "Intervalo" ? 30000 : 60000, ...(tipo === "Intervalo" ? { vin: 300 } : {}) }; publicar(); }
+function iniciarCrono(tipo) { st.crono = { tipo, ini: Date.now(), dur: tipo === "Intervalo" ? 30000 : 60000 }; publicar(); }
 function pararCrono() { if (st.crono) { st.crono = null; publicar(); } }
 const bipou = {};
 /* ---------- sons (desligados na janela ?controle, para não tocar duas vezes no mesmo computador) ---------- */
@@ -639,10 +639,10 @@ const VINHETA = `<div class="vin-fundo"></div><div class="vin-raios"></div>
     <div class="crono-sub" id="vin-sub"></div></div>
   <div class="vin-bola"></div><div class="vin-flash"></div>
   <div class="vin-aviso">BeTamis é uma marca fictícia, criada para a zoeira do campeonato · ninguém aposta dinheiro aqui</div>`;
-// intervalo entre sets: depois do aviso de troca de lado, a tela vira "oferecimento BeTamis" com o cronômetro junto
+// intervalo entre sets: nos primeiros 5 s fica o cronômetro normal; depois a tela vira "oferecimento BeTamis" com o cronômetro junto
 function tickVinheta(c, rest) {
   const el = document.getElementById("vinheta");
-  const ini = c && c.tipo === "Intervalo" ? c.ini + (c.vin ?? 3400) : 0, agora = Date.now();
+  const ini = c && c.tipo === "Intervalo" ? c.ini + 5000 : 0, agora = Date.now();
   if (!ini || agora < ini || rest < -6000 || st.fim) { if (!el.hidden) { el.hidden = true; el.innerHTML = ""; el.dataset.ini = ""; } return false; }
   if (el.dataset.ini !== String(ini)) {                 // começou agora (ou a tela abriu no meio): monta e sincroniza a animação
     el.dataset.ini = String(ini);
