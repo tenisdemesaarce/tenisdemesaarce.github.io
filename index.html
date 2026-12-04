@@ -159,6 +159,12 @@
   .historico li i { font-style: normal; font-size: 22px; width: 28px; text-align: center; }
   .historico li small { color: var(--muted); }
   .historico .atual { border-color: rgba(255, 200, 61, .55); }
+  .historico .selo { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--navy-900); background: var(--gold); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .bicampeao { display: flex; gap: 18px; align-items: center; margin: -14px 0 30px; border-color: rgba(255, 200, 61, .55); background: linear-gradient(90deg, rgba(255, 200, 61, .16), rgba(255, 255, 255, .04)); }
+  .bicampeao img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 4px solid var(--gold); flex: none; }
+  .bicampeao b { color: var(--gold); }
+  .bicampeao p { margin: 0; }
+  @media (max-width: 600px) { .bicampeao { flex-direction: column; text-align: center; } }
   #edicao-2027 { background: linear-gradient(180deg, transparent, rgba(61, 181, 84, .10)); }
   #edicao-2027 .card .num { font-size: 34px; }
   @media (max-width: 760px) {
@@ -546,17 +552,21 @@
         <ol>
           <li><i>🏆</i><b>Davi Garcia</b><small>CTR</small></li>
           <li><i>🥈</i>Tamires Dias<small>CTR</small></li>
-          <li><i>🥉</i>William Ferreira<small>CEE</small></li>
+          <li><i>🥉</i>William Ferreira<small>CEE</small><span class="selo">⭐ pódio em 2025 e 2026</span></li>
         </ol>
       </div>
       <div class="card">
         <div class="ed"><strong>2025</strong><span>1ª edição</span></div>
         <ol>
-          <li><i>🏆</i><b>William</b></li>
-          <li><i>🥈</i>Kauan</li>
-          <li><i>🥉</i>Ana Clara</li>
+          <li><i>🏆</i><b>William Ferreira</b><small>CEE</small><span class="selo">⭐ pódio em 2025 e 2026</span></li>
+          <li><i>🥈</i>Cauan Queiroz<small>CTR</small></li>
+          <li><i>🥉</i>Ana Clara Magalhães<small>CTR</small></li>
         </ol>
       </div>
+    </div>
+    <div class="card bicampeao">
+      <img src="fotos/william-ferreira.jpg?v=5" alt="William Ferreira" width="76" height="76">
+      <p><b>⭐ William Ferreira</b> é o único atleta no pódio das duas edições: <b>campeão em 2025</b> e <b>3º lugar em 2026</b>. O primeiro campeão da história do torneio segue entre os melhores!</p>
     </div>
     <div class="cta-linha">
       <a class="btn" href="#resultados">Ver todos os jogos e resultados</a>
