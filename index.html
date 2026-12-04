@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2º Campeonato de Tênis de Mesa da ARCE</title>
-<meta name="description" content="2º Campeonato de Tênis de Mesa da ARCE, de 30/11 a 04/12/2026: jogos, resultados e classificação ao vivo.">
+<meta name="description" content="2º Campeonato de Tênis de Mesa da ARCE (30/11 a 04/12/2026): Davi Garcia é o campeão! Veja o pódio, a classificação final e o que vem por aí em 2027.">
 <meta property="og:title" content="2º Campeonato de Tênis de Mesa da ARCE">
-<meta property="og:description" content="Jogos de 30/11 a 04/12, às 12h, no Auditório da ARCE. Resultados e classificação ao vivo!">
-<meta property="og:image" content="card.jpg">
+<meta property="og:description" content="Temos um campeão! Davi Garcia (CTR) venceu a edição 2026. Veja o pódio, a classificação final e a expectativa para 2027.">
+<meta property="og:image" content="campeao.jpg">
 <link rel="icon" href="favicon.png?v=2" type="image/png" sizes="64x64">
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -114,6 +114,47 @@
   @media (max-width: 860px) {
     .hero .wrap { grid-template-columns: 1fr; }
     .hero figure { max-width: 380px; margin-inline: auto; }
+  }
+
+  /* ---------- torneio encerrado: campeões e 2027 ---------- */
+  :root { --gold: #ffc83d; }
+  .tag.ouro { background: var(--gold) !important; color: var(--navy-900); }
+  .countdown.fim { background: var(--gold); }
+  .countdown.fim .label { text-align: center; }
+  #campeoes { background: radial-gradient(90% 70% at 50% 0%, rgba(255, 200, 61, .16), transparent 70%); }
+  .campeao { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; border-color: rgba(255, 200, 61, .55); padding: 32px; margin-bottom: 18px; background: linear-gradient(135deg, rgba(255, 200, 61, .14), rgba(255, 255, 255, .04)); }
+  .campeao .foto-campeao { position: relative; width: 210px; height: 210px; }
+  .campeao .foto-campeao img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 7px solid var(--gold); box-shadow: 0 0 50px rgba(255, 200, 61, .45); }
+  .campeao .foto-campeao span { position: absolute; right: -6px; bottom: 4px; font-size: 54px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+  .campeao .rotulo { font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; font-size: 14px; }
+  .card.campeao h3 { font-size: clamp(40px, 6vw, 64px); margin: 4px 0 2px; line-height: 1; }
+  .campeao .setor { color: var(--muted); font-weight: 600; margin: 0 0 14px; }
+  .campeao .final-placar { font-size: 20px; margin: 0 0 14px; }
+  .campeao .final-placar b { color: var(--gold); }
+  .campeao .final-placar small { white-space: nowrap; }
+  .campanha { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .campanha li { background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .campanha li b { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .podio-site { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .podio-site .card { display: flex; gap: 14px; align-items: center; }
+  .podio-site img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 4px solid var(--muted); flex: none; }
+  .podio-site .prata img { border-color: #d7dde8; } .podio-site .bronze img { border-color: #d58a4a; }
+  .podio-site b { display: block; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .podio-site strong { display: block; font-size: 20px; }
+  .podio-site small { color: var(--muted); }
+  .geral { list-style: none; padding: 0; margin: 14px 0 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+  .geral li { display: grid; grid-template-columns: 44px 1fr; align-items: center; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .geral li .pos { font: 800 italic 24px/1 "Barlow Condensed", sans-serif; color: var(--orange); }
+  .geral li:nth-child(1) .pos { color: var(--gold); } .geral li:nth-child(2) .pos { color: #d7dde8; } .geral li:nth-child(3) .pos { color: #d58a4a; }
+  .geral li span b { display: block; }
+  .geral li span small { color: var(--muted); }
+  .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }
+  #edicao-2027 { background: linear-gradient(180deg, transparent, rgba(61, 181, 84, .10)); }
+  #edicao-2027 .card .num { font-size: 34px; }
+  @media (max-width: 760px) {
+    .campeao { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    .campanha { justify-content: center; }
+    .podio-site { grid-template-columns: 1fr; }
   }
 
   /* ---------- countdown ---------- */
@@ -398,42 +439,44 @@
   <div class="wrap">
     <a class="brand" href="#topo"><span class="brand-longo">2<i class="ord">o</i> CAMPEONATO DE </span>TÊNIS DE MESA <span class="brand-arce">ARCE</span></a>
     <ul>
+      <li><a href="#campeoes">Campeões</a></li>
       <li><a href="#evento">O evento</a></li>
-      <li><a href="#inscritos">Inscritos</a></li>
       <li><a href="#disputa">Disputa</a></li>
       <li><a href="#regulamento">Regulamento</a></li>
       <li><a href="#premiacao">Premiação</a></li>
+      <li><a href="#edicao-2027">2027</a></li>
     </ul>
-    <a class="btn small" href="#resultados">Ao vivo</a>
+    <a class="btn small" href="#campeoes">Campeões</a>
   </div>
 </nav>
 
 <header class="hero" id="topo">
   <div class="wrap">
     <div>
-      <span class="tag" id="hero-tag">SEMANA DE JOGOS</span>
+      <span class="tag ouro" id="hero-tag">TORNEIO ENCERRADO · EDIÇÃO 2026</span>
       <h1 class="display"><span class="sub">2<i class="ord">o</i> Campeonato de</span>Tênis de Mesa da ARCE</h1>
-      <p class="lead">A revanche chegou! Uma semana de jogos no horário do almoço, com torcida, troféus e muita resenha. Todos os níveis são bem-vindos.</p>
+      <p class="lead">Foram cinco dias de jogos, 16 atletas e muita torcida no Auditório da ARCE. <b>Davi Garcia (CTR)</b> é o campeão da edição 2026! Obrigado a todos que jogaram, torceram e ajudaram a fazer essa festa. Nos vemos em 2027!</p>
       <div class="facts">
-        <div class="fact"><b>Quando</b><span>30/11 a 04/12</span></div>
-        <div class="fact"><b>Horário</b><span>12h às 13h</span></div>
-        <div class="fact"><b>Inscrição</b><span data-cfg="valor"></span></div>
-        <div class="fact"><b>Até</b><span data-cfg="prazo"></span></div>
-        <div class="fact destaque" id="fact-vagas"><b id="fact-vagas-label">Vagas restantes</b><span id="fact-vagas-valor">–</span></div>
+        <div class="fact"><b>🏆 Campeão</b><span>Davi Garcia</span></div>
+        <div class="fact"><b>🥈 Vice</b><span>Tamires Dias</span></div>
+        <div class="fact"><b>🥉 3º lugar</b><span>William Ferreira</span></div>
+        <div class="fact"><b>Atletas</b><span>16</span></div>
+        <div class="fact"><b>Jogos</b><span>32</span></div>
+        <div class="fact" id="fact-vagas" hidden><b id="fact-vagas-label"></b><span id="fact-vagas-valor"></span></div>
       </div>
       <div class="cta">
-        <a class="btn" href="#resultados" id="hero-cta">Acompanhe ao vivo</a>
-        <a class="btn ghost" href="#regulamento">Ver regulamento</a>
+        <a class="btn" href="#campeoes" id="hero-cta">Ver os campeões</a>
+        <a class="btn ghost" href="#edicao-2027">Vem aí: edição 2027</a>
       </div>
     </div>
-    <figure><img src="card.jpg?v=3" alt="Card É hoje! do 2º Campeonato de Tênis de Mesa da ARCE: de 30/11 a 04/12, às 12h, todo dia no Auditório da ARCE" width="1080" height="1440"></figure>
+    <figure><img src="campeao.jpg?v=1" alt="Card do campeão: Davi Garcia (CTR), campeão do 2º Campeonato de Tênis de Mesa da ARCE, venceu a final por 3 a 0 contra Tamires Dias" width="1080" height="1350"></figure>
   </div>
 </header>
 
-<div class="countdown" aria-live="polite">
+<div class="countdown fim" aria-live="polite">
   <div class="wrap">
-    <div class="label display" id="cd-label">Inscrições encerram em</div>
-    <div class="clock">
+    <div class="label display" id="cd-label">🏆 Campeonato encerrado. Obrigado a todos e até 2027!</div>
+    <div class="clock" style="display:none">
       <div><strong id="cd-d">--</strong><small>dias</small></div>
       <div><strong id="cd-h">--</strong><small>horas</small></div>
       <div><strong id="cd-m">--</strong><small>min</small></div>
@@ -442,13 +485,64 @@
   </div>
 </div>
 
+<section id="campeoes">
+  <div class="wrap">
+    <h2 class="display">Os <em>campeões</em></h2>
+    <p class="intro">A edição 2026 terminou na sexta, 04/12, com a grande final no Auditório da ARCE. Parabéns aos campeões e a todos os 16 atletas!</p>
+    <div class="card campeao">
+      <div class="foto-campeao"><img src="fotos/davi-garcia.jpg?v=5" alt="Davi Garcia, campeão" width="210" height="210"><span aria-hidden="true">🏆</span></div>
+      <div>
+        <div class="rotulo">Campeão 2026</div>
+        <h3 class="display">Davi Garcia</h3>
+        <p class="setor">CTR · 2º do Grupo D</p>
+        <p class="final-placar">Final: <b>3 × 0</b> sobre Tamires Dias <small>(11-3 · 11-5 · 11-8)</small></p>
+        <ul class="campanha">
+          <li><b>Quartas</b>2 × 1 Lucas Vale</li>
+          <li><b>Semi</b>2 × 1 William Ferreira</li>
+          <li><b>Final</b>3 × 0 Tamires Dias</li>
+        </ul>
+      </div>
+    </div>
+    <div class="podio-site">
+      <div class="card prata"><img src="fotos/tamires-dias.jpg?v=5" alt="" width="64" height="64"><div><b>🥈 Vice-campeã</b><strong>Tamires Dias</strong><small>CTR · 1ª do Grupo B</small></div></div>
+      <div class="card bronze"><img src="fotos/william-ferreira.jpg?v=5" alt="" width="64" height="64"><div><b>🥉 3º lugar</b><strong>William Ferreira</strong><small>CEE · 2 × 0 Micael na disputa do 3º</small></div></div>
+      <div class="card"><img src="fotos/micael-oliveira.jpg?v=5" alt="" width="64" height="64"><div><b>4º lugar</b><strong>Micael Oliveira</strong><small>GAF · 1º do Grupo D</small></div></div>
+    </div>
+    <h3 class="display sub-titulo">Classificação final</h3>
+    <p class="sub-intro">Do 1º ao 16º. Do 5º lugar em diante, a ordem considera a fase em que cada atleta parou e, dentro dela, o desempenho na fase de grupos.</p>
+    <ol class="geral">
+      <li><span class="pos">1º</span><span><b>Davi Garcia</b><small>CTR · Campeão</small></span></li>
+      <li><span class="pos">2º</span><span><b>Tamires Dias</b><small>CTR · Vice-campeã</small></span></li>
+      <li><span class="pos">3º</span><span><b>William Ferreira</b><small>CEE · 3º lugar</small></span></li>
+      <li><span class="pos">4º</span><span><b>Micael Oliveira</b><small>GAF · 4º lugar</small></span></li>
+      <li><span class="pos">5º</span><span><b>Lucas Vale</b><small>GAF · Quartas de final</small></span></li>
+      <li><span class="pos">6º</span><span><b>Diego Lima</b><small>CDR · Quartas de final</small></span></li>
+      <li><span class="pos">7º</span><span><b>Adriano Lima</b><small>GAF · Quartas de final</small></span></li>
+      <li><span class="pos">8º</span><span><b>Matheus Scorsafava</b><small>GAF · Quartas de final</small></span></li>
+      <li><span class="pos">9º</span><span><b>Alceu Júnior</b><small>CSB · 3º do Grupo B</small></span></li>
+      <li><span class="pos">10º</span><span><b>Deleon Parente</b><small>CEE · 3º do Grupo C</small></span></li>
+      <li><span class="pos">11º</span><span><b>Hélio Souza</b><small>CTR · 3º do Grupo A</small></span></li>
+      <li><span class="pos">12º</span><span><b>Joana Maia</b><small>CTR · 3º do Grupo D</small></span></li>
+      <li><span class="pos">13º</span><span><b>Roberto Sales</b><small>CTR · 4º do Grupo D</small></span></li>
+      <li><span class="pos">14º</span><span><b>Franco Sousa</b><small>CTR · 4º do Grupo C</small></span></li>
+      <li><span class="pos">15º</span><span><b>André Pereira</b><small>GAF · 4º do Grupo B</small></span></li>
+      <li><span class="pos">16º</span><span><b>Lívia Menescal</b><small>GAF · 4º do Grupo A</small></span></li>
+    </ol>
+    <div class="cta-linha">
+      <a class="btn" href="#resultados">Ver todos os jogos e resultados</a>
+      <a class="btn ghost" href="campeao.jpg" download>Baixar card do campeão</a>
+      <a class="btn ghost" href="classificacao-final.jpg" download>Baixar card da classificação</a>
+    </div>
+  </div>
+</section>
+
 <section id="evento">
   <div class="wrap">
     <h2 class="display">O <em>evento</em></h2>
-    <p class="intro">Depois da primeira edição, a disputa volta mais organizada: chave única de simples, jogos rápidos e uma final para a ARCE inteira assistir.</p>
+    <p class="intro">Depois da primeira edição, a disputa voltou mais organizada: chave única de simples, jogos rápidos e uma final para a ARCE inteira assistir.</p>
     <div class="grid">
       <div class="card"><div class="num">30/11–04/12</div><h3>Semana de jogos</h3><p>De segunda a sexta, no horário do almoço.</p></div>
-      <div class="card"><div class="num" data-cfg="vagas"></div><h3>Vagas</h3><p>Com uma mesa e jogos no almoço, as vagas são limitadas. Garanta a sua.</p></div>
+      <div class="card"><div class="num">16</div><h3>Atletas</h3><p>As 16 vagas foram preenchidas, com atletas de vários setores da ARCE.</p></div>
       <div class="card"><div class="num">1x1</div><h3>Categoria única de simples</h3><p>Fase de grupos e mata-mata, para todo mundo jogar pelo menos três partidas.</p></div>
       <div class="card"><div class="num">📍</div><h3>Local</h3><p data-cfg="local"></p></div>
     </div>
@@ -680,13 +774,26 @@
     <h2 class="display">Premia<em>ção</em></h2>
     <p class="intro">Troféu, medalhas e brindes para o pódio. Os brindes são anunciados antes do início dos jogos.</p>
     <div class="podium">
-      <div class="card"><div class="medal">🥈</div><h3>2º lugar</h3><p>Medalha e brinde</p></div>
-      <div class="card p1"><div class="medal">🏆</div><h3>Campeão</h3><p>Troféu e brinde</p></div>
-      <div class="card"><div class="medal">🥉</div><h3>3º lugar</h3><p>Medalha e brinde</p></div>
+      <div class="card"><div class="medal">🥈</div><h3>2º lugar</h3><p><b>Tamires Dias</b> · CTR<br>Medalha e brinde</p></div>
+      <div class="card p1"><div class="medal">🏆</div><h3>Campeão</h3><p><b>Davi Garcia</b> · CTR<br>Troféu e brinde</p></div>
+      <div class="card"><div class="medal">🥉</div><h3>3º lugar</h3><p><b>William Ferreira</b> · CEE<br>Medalha e brinde</p></div>
     </div>
     <div class="card" style="margin-top:18px">
-      <h3>Quer apoiar o campeonato?</h3>
-      <p>Estamos buscando patrocínio interno para a mesa oficial e prêmios extras. Fale com <a data-cfg-href="whatsapp" target="_blank" rel="noopener"><span data-cfg="contatoNome"></span></a>.</p>
+      <h3>Quer apoiar a edição 2027?</h3>
+      <p>Patrocínio interno para a mesa oficial e prêmios extras é sempre bem-vindo. Fale com <a data-cfg-href="whatsapp" target="_blank" rel="noopener"><span data-cfg="contatoNome"></span></a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="edicao-2027">
+  <div class="wrap">
+    <h2 class="display">Vem aí a <em>edição 2027</em></h2>
+    <p class="intro">O 3º Campeonato de Tênis de Mesa da ARCE já está no radar. Data, formato e inscrições serão divulgados mais perto do evento, aqui no site e no grupo do WhatsApp.</p>
+    <div class="grid">
+      <div class="card"><div class="num">🏆</div><h3>Título em jogo</h3><p>Davi Garcia defende o título. Quem vai encarar o atual campeão?</p></div>
+      <div class="card"><div class="num">🔁</div><h3>Hora da revanche</h3><p>Tamires, William, Micael e todo mundo que ficou pelo caminho já têm contas a acertar.</p></div>
+      <div class="card"><div class="num">🏓</div><h3>Comece a treinar</h3><p>Um ano inteiro para afiar o saque, o backhand e os nervos para o match point.</p></div>
+      <div class="card"><div class="num">💡</div><h3>Mande sua sugestão</h3><p>Formato, horário, premiação: conte o que pode melhorar para <a data-cfg-href="whatsapp" target="_blank" rel="noopener"><span data-cfg="contatoNome"></span></a>.</p></div>
     </div>
   </div>
 </section>
@@ -876,7 +983,9 @@
   });
 
   // Contagem regressiva
+  const ENCERRADO = true;   // torneio encerrado: o topo e a faixa ficam fixos
   function tick() {
+    if (ENCERRADO) return;
     const now = Date.now();
     const fim = Date.parse(CONFIG.fimInscricoes);
     const jogos = Date.parse(CONFIG.inicioJogos);
@@ -946,7 +1055,7 @@
   // Vagas esgotadas: a ficha vira inscrição na lista de espera (sem pagamento)
   var modoEspera = false;   // "var" porque a contagem regressiva lê isto antes desta linha rodar
   function abrirListaEspera() {
-    if (modoEspera) return;
+    if (modoEspera || ENCERRADO) return;
     modoEspera = true;
     document.getElementById("form-titulo").textContent = "Lista de espera";
     document.getElementById("form-aviso").hidden = false;
@@ -981,7 +1090,7 @@
   // Fecha as inscrições: por vagas esgotadas ou fim do prazo
   let inscricoesFechadas = false;
   function fecharInscricoes(motivo) {
-    if (inscricoesFechadas) return;
+    if (inscricoesFechadas || ENCERRADO) return;
     inscricoesFechadas = true;
     document.getElementById("signup").hidden = true;
     document.getElementById("inscricoes-fechadas").hidden = false;
